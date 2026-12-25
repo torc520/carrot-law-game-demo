@@ -428,7 +428,7 @@
   .ov{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
     background:rgba(24,16,32,.30);}
   .ov.on{display:flex;}
-  #start.ov{background:linear-gradient(100deg,rgba(38,24,48,.40) 0%,rgba(38,24,48,.18) 46%,rgba(38,24,48,0) 72%);}
+  #start.ov{background:transparent;}
   /* 顶部悬浮答错轻提示容器（透明不压暗、pointer-events:none 不遮挡右上角 HUD 按钮，仅放行底部「继续跳」按钮） */
   #ovReview.ov{background:transparent;flex-direction:column;align-items:center;justify-content:flex-start;
     padding-top:222px;cursor:default;pointer-events:none;z-index:48;}
@@ -537,8 +537,8 @@
   @keyframes pulse{0%{transform:scale(.92);opacity:.9;}100%{transform:scale(1.22);opacity:0;}}
 
   .foot{position:absolute;left:0;right:0;bottom:10px;text-align:center;z-index:62;
-    color:rgba(255,255,255,.86);text-shadow:0 2px 8px rgba(0,0,0,.35);
-    font-size:17px;letter-spacing:1px;pointer-events:none;}
+    color:rgba(255,255,255,.96);text-shadow:0 3px 10px rgba(0,0,0,.62),0 1px 3px rgba(0,0,0,.55);
+    font-size:34px;font-weight:700;letter-spacing:.6px;line-height:1.2;pointer-events:none;white-space:nowrap;}
   #ovHelp.ov,#ovAbout.ov{z-index:66;}
 
   /* 竖屏品牌温馨引导页（小镇实景微模糊背景 + 右上角共享声音开关 + 躲在卡片后的半个可爱萝卜头 + Q萌卡通锁屏手机） */
@@ -580,6 +580,23 @@
     background:linear-gradient(180deg,#FF9E3D,#EE6C18);
     box-shadow:0 6px 0 #C44E0A,0 12px 22px rgba(200,80,15,.30);}
   #btnForceLand:active{transform:translateY(3px);box-shadow:0 3px 0 #C44E0A;}
+  #rotate .rotFoot{position:absolute;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom,14px));z-index:4;
+    text-align:center;font-size:13px;line-height:1.55;font-weight:700;letter-spacing:.4px;
+    color:rgba(255,255,255,.96);text-shadow:0 2px 6px rgba(30,40,20,.72);}
+  #rotate .rotFoot span{text-decoration:underline;cursor:pointer;}
+  #rotAbout{display:none;position:absolute;inset:0;z-index:10;padding:24px;
+    background:rgba(24,16,32,.46);align-items:center;justify-content:center;}
+  #rotAbout.on{display:flex;}
+  #rotAbout .raCard{background:#FFFDF8;border:3.5px solid #FFFFFF;border-radius:24px;
+    padding:24px 20px 20px;max-width:340px;width:100%;text-align:left;
+    box-shadow:0 18px 44px rgba(30,45,60,.28),0 0 0 3.5px rgba(243,201,131,.7);}
+  #rotAbout h4{margin:0 0 6px;font-size:20px;font-weight:900;color:#E4671F;text-align:center;}
+  #rotAbout .raSub{font-size:13px;color:#8B6A4A;text-align:center;margin-bottom:12px;}
+  #rotAbout p{margin:6px 0;font-size:13.5px;line-height:1.6;color:#5C4531;}
+  #rotAbout p b{color:#E4671F;}
+  #rotAboutClose{display:block;margin:14px auto 0;border:0;border-radius:99px;padding:10px 34px;cursor:pointer;
+    font-size:15px;font-weight:900;letter-spacing:2px;color:#fff;
+    background:linear-gradient(180deg,#FF9E3D,#EE6C18);box-shadow:0 5px 0 #C44E0A;}
   @media (orientation:portrait) and (max-width:900px){
     body:not(.force-land) #rotate{display:flex;}
   }
@@ -597,7 +614,7 @@
     .ic svg{width:36px;height:36px;stroke-width:2.5;}
     .pill{height:62px;font-size:21px;padding:0 24px;}
     .pill b{font-size:27px;}
-    .foot{font-size:20px;bottom:12px;color:rgba(255,255,255,.94);text-shadow:0 2px 6px rgba(0,0,0,.55);}
+    .foot{font-size:36px;bottom:10px;color:rgba(255,255,255,.97);text-shadow:0 3px 10px rgba(0,0,0,.68);}
   }
   body.force-land .rvContinueWrap{right:74px;bottom:152px;}
   body.force-land .rvContinueWrap .wBtn{height:108px;padding:0 78px;border-radius:56px;font-size:38px;letter-spacing:6px;}
@@ -607,7 +624,7 @@
   body.force-land .ic.icText{width:auto;padding:0 26px;font-size:28px;letter-spacing:2.5px;}
   body.force-land .ic::after{inset:-16px -8px;}
   body.force-land .ic svg{width:36px;height:36px;stroke-width:2.5;}
-  body.force-land .foot{font-size:20px;bottom:12px;color:rgba(255,255,255,.94);text-shadow:0 2px 6px rgba(0,0,0,.55);}
+  body.force-land .foot{font-size:36px;bottom:10px;color:rgba(255,255,255,.97);text-shadow:0 3px 10px rgba(0,0,0,.68);}
   #btnFs{display:none;}
   #btnFs.avail{display:flex;}
 </style>
@@ -829,6 +846,17 @@
       <h3>推荐：保持手机「竖屏锁定」</h3>
       <p>点击下方按钮即可满屏放大游玩，<br>画面更大更清晰</p>
       <button id="btnForceLand" type="button">开启满屏横屏游玩 ↻</button>
+    </div>
+  </div>
+  <div class="rotFoot">本 Demo 为提案演示作品，著作权归创作者所有 · 未签订授权合同前不得复制、部署或商用 · <span id="openAboutRot">版权声明</span></div>
+  <div id="rotAbout">
+    <div class="raCard">
+      <h4>版权与使用声明</h4>
+      <div class="raSub">可爱萝卜切 · 提案演示 Demo</div>
+      <p>本 Demo 的<b>程序、界面、交互与关卡设计</b>由创作者独立完成，著作权归创作者所有。</p>
+      <p>本作品为<b>未签约</b>的提案演示：在双方签订正式授权合同、明确使用范围之前，任何单位或个人不得复制、改编、部署、二次发行或用于任何商业与非商业用途。</p>
+      <p>演示中的卡通素材、检察元素仅用于说明玩法，正式版本以双方确认的美术与法条口径为准。</p>
+      <button id="rotAboutClose" type="button">返 回</button>
     </div>
   </div>
 </div>
@@ -3676,6 +3704,15 @@ document.getElementById('btnRetry').onclick = function(){
 };
 document.getElementById('openAbout').onclick = function(e){ e.stopPropagation(); cancelCharge(); document.getElementById('ovAbout').classList.add('on'); };
 document.getElementById('aboutOk').onclick = function(){ document.getElementById('ovAbout').classList.remove('on'); };
+const openAboutRot = document.getElementById('openAboutRot');
+const rotAbout = document.getElementById('rotAbout');
+const rotAboutClose = document.getElementById('rotAboutClose');
+if (openAboutRot && rotAbout){
+  openAboutRot.onclick = function(e){ e.stopPropagation(); rotAbout.classList.add('on'); };
+}
+if (rotAboutClose && rotAbout){
+  rotAboutClose.onclick = function(e){ e.stopPropagation(); rotAbout.classList.remove('on'); };
+}
 document.getElementById('rvOk').onclick = function(e){ e.stopPropagation(); resume(true); };
 /* 选错后必须点击「继续跳」按钮或按空格，防止误触空白处跳过错题复习 */
 document.getElementById('finAgain').onclick = function(){
