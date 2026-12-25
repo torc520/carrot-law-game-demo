@@ -89,28 +89,63 @@
     will-change:transform,opacity;}
 
   /* HUD（无 backdrop-filter；z-index:63 高于通关弹窗60，确保通关时仍可一键静音/重玩/回首页） */
-  .hud{position:absolute;left:0;top:0;width:100%;height:110px;display:flex;align-items:center;
-    padding:0 30px;gap:12px;z-index:63;pointer-events:none;transition:opacity .35s;}
+  .hud{position:absolute;left:0;top:0;width:100%;height:132px;display:flex;align-items:flex-start;
+    padding:20px 30px 0;gap:12px;z-index:63;pointer-events:none;transition:opacity .35s;}
   .hud.off{opacity:0;pointer-events:none;}
   .hud.off>*{pointer-events:none;}
   .hud>*{pointer-events:auto;}
-  .logo{display:flex;align-items:baseline;gap:14px;}
-  .logo .t{font-size:38px;font-weight:900;color:#fff;letter-spacing:4px;
-    text-shadow:0 4px 0 rgba(120,70,40,.35),0 8px 18px rgba(0,0,0,.30);}
-  .logo .s{font-size:17px;color:rgba(255,255,255,.94);letter-spacing:2px;
-    background:rgba(52,36,56,.44);padding:5px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.22);}
   .sp{flex:1;}
-  .pill{height:56px;padding:0 22px;border-radius:28px;display:flex;align-items:center;gap:8px;
-    background:rgba(255,255,255,.90);border:2px solid rgba(255,255,255,.98);color:#6A5340;
-    font-size:19px;letter-spacing:1px;font-weight:700;box-shadow:0 8px 18px rgba(120,80,60,.16);}
-  .pill b{color:#E4671F;font-size:25px;font-weight:900;display:inline-block;transition:transform .16s;}
-  .pill b.bump{animation:numBump .26s cubic-bezier(.2,1.4,.4,1);}
-  @keyframes numBump{0%{transform:scale(1);}45%{transform:scale(1.3);}100%{transform:scale(1);}}
-  .pill.progPill{flex-direction:column;justify-content:center;gap:3px;padding:0 20px;min-width:152px;}
-  .pill.progPill .pTop{display:flex;align-items:baseline;gap:7px;line-height:1;}
-  .pill.progPill .pTrack{width:100%;height:6px;border-radius:4px;background:#EFE1D1;overflow:hidden;}
-  .pill.progPill .pFill{height:100%;width:0%;border-radius:4px;background:linear-gradient(90deg,#FFAD42,#F06B1C);
-    transition:width .35s cubic-bezier(.25,.9,.3,1);}
+
+  /* ⭐ 左上角无框活泼游戏数据区：得分在上、连击在下（正宗休闲手游风格） */
+  .hudLeft{display:flex;flex-direction:column;align-items:flex-start;gap:2px;pointer-events:none;margin-top:-4px;}
+  .scoreRow{display:flex;align-items:baseline;gap:8px;line-height:1;}
+  .scoreRow .sIco{font-size:34px;line-height:1;filter:drop-shadow(0 3px 4px rgba(150,70,10,.35));transform:translateY(2px);}
+  .scoreRow .sLbl{font-size:24px;font-weight:900;color:#FFFFFF;letter-spacing:2px;
+    paint-order:stroke fill;-webkit-text-stroke:5px #B8510B;
+    text-shadow:0 4px 0 #8A3804,0 6px 12px rgba(90,38,6,.28);}
+  .scoreRow b{font-size:50px;font-weight:900;color:#FFF9D2;font-variant-numeric:tabular-nums;
+    display:inline-block;letter-spacing:1px;
+    paint-order:stroke fill;-webkit-text-stroke:8px #C25208;
+    text-shadow:0 5px 0 #8A3403,0 9px 16px rgba(100,40,6,.32);}
+  .scoreRow b.bump{animation:numBump .28s cubic-bezier(.2,1.5,.4,1);}
+
+  .comboRow{display:flex;align-items:baseline;gap:6px;line-height:1;margin-left:6px;margin-top:4px;
+    transform:rotate(-2.5deg);transform-origin:left center;transition:opacity .25s,transform .25s;}
+  .comboRow.zero{opacity:0;transform:rotate(-2.5deg) translateY(-6px) scale(.85);}
+  .comboRow .cIco{font-size:28px;line-height:1;filter:drop-shadow(0 3px 5px rgba(180,50,10,.38));}
+  .comboRow b{font-size:40px;font-weight:900;color:#FFE866;font-variant-numeric:tabular-nums;
+    display:inline-block;
+    paint-order:stroke fill;-webkit-text-stroke:7px #D9480F;
+    text-shadow:0 4px 0 #9E2B06,0 7px 14px rgba(130,30,6,.32);}
+  .comboRow .cLbl{font-size:24px;font-weight:900;color:#FFFFFF;letter-spacing:1.5px;
+    paint-order:stroke fill;-webkit-text-stroke:5px #D9480F;
+    text-shadow:0 4px 0 #9E2B06,0 6px 12px rgba(120,30,6,.28);}
+  .comboRow.hot b{font-size:46px;color:#FFF275;-webkit-text-stroke:8px #C92A2A;
+    text-shadow:0 5px 0 #8A1515,0 0 18px rgba(255,140,40,.75);}
+  .comboRow.hot .cLbl{-webkit-text-stroke:5.5px #C92A2A;text-shadow:0 4px 0 #8A1515;}
+  .comboRow b.bump{animation:numBump .28s cubic-bezier(.2,1.55,.4,1);}
+  @keyframes numBump{0%{transform:scale(1);}45%{transform:scale(1.34);}100%{transform:scale(1);}}
+
+  /* 🌟 顶部正中央 12 颗小星星点亮进度条（纯图形直觉感知，无需数字转化） */
+  .progDots{position:absolute;left:50%;top:22px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:8px;padding:8px 18px;border-radius:99px;
+    background:rgba(255,255,255,.32);border:2px solid rgba(255,255,255,.62);
+    box-shadow:0 6px 18px rgba(60,95,130,.14);pointer-events:none;}
+  .progDot{width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+    transition:transform .25s cubic-bezier(.22,1.4,.36,1);}
+  .progDot:nth-child(4),.progDot:nth-child(8){margin-right:6px;}
+  .progDot svg{width:100%;height:100%;display:block;overflow:visible;}
+  .progDot .starPath{fill:rgba(255,255,255,.55);stroke:rgba(120,145,175,.55);stroke-width:2;stroke-linejoin:round;
+    transition:fill .25s,stroke .25s;}
+  .progDot.lit .starPath{fill:#FFD43B;stroke:#D97706;stroke-width:2.2;
+    filter:drop-shadow(0 2px 5px rgba(245,158,11,.65));}
+  .progDot.just{animation:starLightPop .52s cubic-bezier(.2,1.6,.35,1);}
+  @keyframes starLightPop{
+    0%{transform:scale(.5) rotate(-25deg);}
+    50%{transform:scale(1.42) rotate(12deg);}
+    100%{transform:scale(1) rotate(0deg);}
+  }
+  .hudRight{display:flex;align-items:center;gap:12px;}
   .ic{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     background:rgba(255,255,255,.90);border:2px solid rgba(255,255,255,.98);cursor:pointer;
     box-shadow:0 8px 18px rgba(120,80,60,.16);transition:transform .15s,background .2s;}
@@ -495,22 +530,22 @@
     font-size:17px;letter-spacing:1px;pointer-events:none;}
   #ovHelp.ov,#ovAbout.ov{z-index:66;}
 
-  /* 竖屏品牌柔光引导页（带强制横屏兜底按钮，解决手机开启“竖屏锁定”卡死痛点） */
+  /* 竖屏品牌柔光引导页（固定竖屏锁定手机图标，推荐锁屏点击开启满屏巨幕体验） */
   #rotate{display:none;position:fixed;inset:0;z-index:99;padding:28px;
     background:linear-gradient(180deg,#8BCBF3 0%,#CBEBFC 52%,#B6E296 86%,#96C96A 100%);
     flex-direction:column;align-items:center;justify-content:center;text-align:center;}
   #rotate .rotCard{background:rgba(255,253,247,.94);border:4px solid #FFFFFF;border-radius:30px;
-    padding:34px 28px 30px;max-width:340px;width:90%;
+    padding:34px 26px 30px;max-width:356px;width:92%;
     box-shadow:0 20px 50px rgba(45,88,120,.22),0 0 0 4px rgba(255,205,112,.55);
     display:flex;flex-direction:column;align-items:center;gap:18px;}
-  #rotate .ph{width:64px;height:106px;border:5px solid #EE7422;border-radius:14px;position:relative;
+  #rotate .ph{width:66px;height:110px;border:5px solid #EE7422;border-radius:15px;position:relative;
     background:#FFF7EB;box-shadow:0 6px 16px rgba(238,116,34,.18);
-    animation:rot 2.4s ease-in-out infinite;}
+    display:flex;align-items:center;justify-content:center;}
   #rotate .ph::after{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
     width:20px;height:4px;border-radius:3px;background:#EE7422;}
-  @keyframes rot{0%,35%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-  #rotate h3{margin:2px 0 0;font-size:22px;font-weight:900;color:#78350F;letter-spacing:2px;}
-  #rotate p{font-size:14px;line-height:1.6;color:#8B6A4A;margin:0;letter-spacing:.5px;}
+  #rotate .ph svg{width:30px;height:30px;stroke:#EE7422;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px;}
+  #rotate h3{margin:2px 0 0;font-size:20px;font-weight:900;color:#78350F;letter-spacing:1px;white-space:nowrap;}
+  #rotate p{font-size:15px;line-height:1.65;color:#8B6A4A;margin:0;letter-spacing:.5px;}
   #btnForceLand{margin-top:4px;border:0;border-radius:99px;padding:13px 28px;cursor:pointer;
     font-size:16px;font-weight:900;letter-spacing:1.5px;color:#FFFFFF;
     background:linear-gradient(180deg,#FF9E3D,#EE6C18);
@@ -568,25 +603,25 @@
   <div class="vig"></div>
 
   <div class="hud off">
-    <div class="logo"><div class="t">可爱萝卜切</div><div class="s" id="mapName">彩色积木小镇</div></div>
+    <div class="hudLeft">
+      <div class="scoreRow"><span class="sIco">⭐</span><span class="sLbl">得分</span><b id="score">0</b></div>
+      <div class="comboRow zero" id="comboRow"><span class="cIco">🔥</span><b id="combo">0</b><span class="cLbl">连击!</span></div>
+    </div>
+    <div class="progDots" id="progDots" aria-label="通关进度"></div>
     <div class="sp"></div>
-    <div class="pill">得分 <b id="score">0</b></div>
-    <div class="pill progPill">
-      <div class="pTop"><span>进度</span><b id="prog">0/12</b></div>
-      <div class="pTrack"><div class="pFill" id="progBar"></div></div>
-    </div>
-    <div class="pill">连击 <b id="combo">0</b></div>
-    <div class="soundWrap" id="soundWrap">
-      <div class="ic" id="btnSound" title="音效开关（悬停调节音量）"><svg viewBox="0 0 24 24"><path class="fl" d="M3 9v6h4l5 4V5L7 9H3z"/><path id="wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.4 8.4 0 010 12"/></svg></div>
-      <div class="volPop" id="volPop">
-        <div class="volPct" id="volPct">85%</div>
-        <div class="volSliderWrap"><input id="volSlider" type="range" min="0" max="100" step="1" value="85" aria-label="音量调节"></div>
+    <div class="hudRight">
+      <div class="soundWrap" id="soundWrap">
+        <div class="ic" id="btnSound" title="音效开关（悬停调节音量）"><svg viewBox="0 0 24 24"><path class="fl" d="M3 9v6h4l5 4V5L7 9H3z"/><path id="wave" d="M16 8.5a5 5 0 010 7M18.5 6a8.4 8.4 0 010 12"/></svg></div>
+        <div class="volPop" id="volPop">
+          <div class="volPct" id="volPct">85%</div>
+          <div class="volSliderWrap"><input id="volSlider" type="range" min="0" max="100" step="1" value="85" aria-label="音量调节"></div>
+        </div>
       </div>
+      <div class="ic" id="btnHelp" title="玩法说明"><svg viewBox="0 0 24 24"><path d="M9.2 9.6a3 3 0 115 2.3c-.9.9-2.2 1.4-2.2 2.9"/><path d="M12 18.4h.01"/></svg></div>
+      <div class="ic" id="btnHome" title="返回首页"><svg viewBox="0 0 24 24"><path d="M4 11.2L12 5l8 6.2"/><path d="M6.6 10.2V19h10.8v-8.8"/><path d="M10.2 19v-4.6h3.6V19"/></svg></div>
+      <div class="ic" id="btnRetry" title="重新开始"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.9-6.2"/><path d="M20 3.6v4.6h-4.6"/></svg></div>
+      <div class="ic" id="btnFs" title="全屏体验"><svg id="fsIcon" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></div>
     </div>
-    <div class="ic" id="btnHelp" title="玩法说明"><svg viewBox="0 0 24 24"><path d="M9.2 9.6a3 3 0 115 2.3c-.9.9-2.2 1.4-2.2 2.9"/><path d="M12 18.4h.01"/></svg></div>
-    <div class="ic" id="btnHome" title="返回首页"><svg viewBox="0 0 24 24"><path d="M4 11.2L12 5l8 6.2"/><path d="M6.6 10.2V19h10.8v-8.8"/><path d="M10.2 19v-4.6h3.6V19"/></svg></div>
-    <div class="ic" id="btnRetry" title="重新开始"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.9-6.2"/><path d="M20 3.6v4.6h-4.6"/></svg></div>
-    <div class="ic" id="btnFs" title="全屏体验"><svg id="fsIcon" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></div>
   </div>
 
   <div id="tip"></div>
@@ -689,9 +724,9 @@
 </div></div>
 <div id="rotate">
   <div class="rotCard">
-    <div class="ph"></div>
-    <h3>推荐：锁屏横玩更满屏！</h3>
-    <p><b>保持手机「竖屏锁定」</b>，点击下方按钮即可满屏放大游玩，画面更大更清晰！<br><span style="font-size:12px;opacity:.82">（若已关闭竖屏锁定，直接横持手机也可畅玩）</span></p>
+    <div class="ph"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 017 0v3"/></svg></div>
+    <h3>推荐：保持手机「竖屏锁定」！</h3>
+    <p>点击下方按钮即可满屏放大游玩，画面更大更清晰！</p>
     <button id="btnForceLand" type="button">开启满屏横屏游玩 ↻</button>
   </div>
 </div>
@@ -1967,7 +2002,8 @@ function pickTheme(){
   const t = THEMES[0];
   S.theme = t;
   bg.style.backgroundImage = 'url("' + t.bg + '")';
-  document.getElementById('mapName').textContent = t.name;
+  const mn = document.getElementById('mapName');
+  if (mn) mn.textContent = t.name;
   document.getElementById('carrotImg').src = A.carrot;
   document.getElementById('carrotImgOpen').src = A.carrotOpen;
   document.getElementById('carrotImgBlink').src = A.carrotBlink;
@@ -2167,15 +2203,43 @@ function bumpNum(id){
   void el.offsetWidth;
   el.classList.add('bump');
 }
+let lastLitCount = 0;
+function initProgDots(){
+  const box = document.getElementById('progDots');
+  if (!box || box.childElementCount === LEVEL) return;
+  let html = '';
+  for (let i = 0; i < LEVEL; i++){
+    html += '<div class="progDot"><svg viewBox="0 0 24 24"><path class="starPath" d="M12 2.4l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.25 6.2 20.3l1.1-6.47-4.7-4.58 6.5-.95L12 2.4z"/></svg></div>';
+  }
+  box.innerHTML = html;
+}
 function hud(animate){
+  initProgDots();
   document.getElementById('score').textContent = S.score;
   document.getElementById('combo').textContent = S.combo;
-  document.getElementById('prog').textContent = Math.min(S.right, LEVEL) + '/' + LEVEL;
-  const bar = document.getElementById('progBar');
-  if (bar) bar.style.width = (Math.min(S.right, LEVEL) / LEVEL * 100) + '%';
+  const cr = document.getElementById('comboRow');
+  if (cr){
+    cr.classList.toggle('zero', S.combo <= 0);
+    cr.classList.toggle('hot', S.combo >= 3);
+  }
+  const lit = Math.min(S.right, LEVEL);
+  const box = document.getElementById('progDots');
+  if (box){
+    const dots = box.children;
+    for (let i = 0; i < dots.length; i++){
+      const on = i < lit;
+      dots[i].classList.toggle('lit', on);
+      if (animate && on && i >= lastLitCount){
+        dots[i].classList.remove('just');
+        void dots[i].offsetWidth;
+        dots[i].classList.add('just');
+      }
+    }
+  }
+  lastLitCount = lit;
   if (animate){
     bumpNum('score');
-    if (S.combo >= 2) bumpNum('combo');
+    if (S.combo >= 1) bumpNum('combo');
   }
 }
 
