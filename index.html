@@ -2732,18 +2732,31 @@ function hud(animate){
   }
 }
 
-let introGuideT = 0, fallToastT = 0;
+let introShowT = 0, introVoT = 0, introGuideT = 0, fallToastT = 0;
 function showIntroGuide(){
   const el = document.getElementById('introGuide');
   if (!el) return;
-  el.classList.add('on');
+  clearTimeout(introShowT);
+  clearTimeout(introVoT);
   clearTimeout(introGuideT);
-  introGuideT = setTimeout(() => el.classList.remove('on'), 5200);
-  VO.play('vo_intro', 200);
+  el.classList.remove('on');
+  const seq = RUNSEQ;
+  /* 三拍自然开场：1.先呈现游戏画面与积木落位(550ms) → 2.男检察官与对话框弹性弹出 → 3.站稳后(300ms)再开口讲话 */
+  introShowT = setTimeout(() => {
+    if (seq !== RUNSEQ || !S.playing || S.demo || S.phase !== 'ready' || S.right > 0) return;
+    el.classList.add('on');
+    introVoT = setTimeout(() => {
+      if (seq !== RUNSEQ || !S.playing || S.demo || S.phase !== 'ready' || S.right > 0) return;
+      VO.play('vo_intro', 0);
+    }, 300);
+    introGuideT = setTimeout(() => el.classList.remove('on'), 5200);
+  }, 550);
 }
 function hideIntroGuide(){
   const el = document.getElementById('introGuide');
   if (el) el.classList.remove('on');
+  clearTimeout(introShowT);
+  clearTimeout(introVoT);
   clearTimeout(introGuideT);
   VO.stop('vo_intro');
 }
