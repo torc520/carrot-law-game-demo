@@ -2127,21 +2127,33 @@ const VO = (function(){
       curAudio = null; curKey = null; BGM.voDuck(false);
     }
   }
-  function playList(keys, delayMs, gapMs){
-    if (!S.sound || document.hidden || S.demo) return;
+  function playList(keys, delayMs, gapMs, onAllDone){
+    if (!S.sound || document.hidden || S.demo){
+      if (onAllDone) onAllDone(false);
+      return false;
+    }
     const list = (Array.isArray(keys) ? keys : [keys]).filter(k => k && VO_SRC[k]);
-    if (!list.length) return;
+    if (!list.length){
+      if (onAllDone) onAllDone(false);
+      return false;
+    }
     stop();
     const seq = playSeq;
     const gap = gapMs == null ? 120 : gapMs;
     const step = (idx) => {
       if (seq !== playSeq || idx >= list.length) return;
-      startOne(list[idx], seq, idx + 1 < list.length ? () => {
-        delayTm = setTimeout(() => { delayTm = 0; step(idx + 1); }, gap);
-      } : null);
+      startOne(list[idx], seq, () => {
+        if (seq !== playSeq) return;
+        if (idx + 1 < list.length){
+          delayTm = setTimeout(() => { delayTm = 0; step(idx + 1); }, gap);
+        } else if (onAllDone){
+          onAllDone(true);
+        }
+      });
     };
     if (delayMs > 0) delayTm = setTimeout(() => { delayTm = 0; step(0); }, delayMs);
     else step(0);
+    return true;
   }
   function play(key, delayMs){ playList([key], delayMs); }
   /* 通关时不打断最后一句答对人声：让当前人声继续自然播完（若超时则轻柔淡出），再顺畅接上通关语音队列 */
@@ -3384,7 +3396,7 @@ function pickNoRepeat(list, excludeVo){
   const pool = list.filter(it => it.vo !== excludeVo);
   return pick(pool.length ? pool : list);
 }
-let joyBannerT = 0;
+let joyBannerT = 0, joyBannerSeq = 0;
 function triggerJoyFeedback(wx, gain, combo, isPerfect, card){
   /* 1. 萝卜开心庆功大跳 */
   cwrap.classList.remove('cheer');
@@ -3536,7 +3548,7 @@ function triggerJoyFeedback(wx, gain, combo, isPerfect, card){
 
   fsScore('+' + gain, wx, carrotY(1) - 245, isPerfect);
 
-  /* 4. 每次答对都弹出「翡翠绿」小青普法胶囊（停留 5 秒后开始 1 秒平滑淡出，第 6 秒完全消失） */
+  /* 4. 每次答对都弹出「翡翠绿」小青普法胶囊：等女检察官完全说完话后，再触发 1 秒平滑渐变消失（静音时停留 4.5 秒） */
   const jb = document.getElementById('joyBanner');
   if (jb){
     const cardTitleEl = document.getElementById('joyCardTitle');
@@ -3547,11 +3559,23 @@ function triggerJoyFeedback(wx, gain, combo, isPerfect, card){
     void jb.offsetWidth;
     jb.classList.add('on');
     clearTimeout(joyBannerT);
-    joyBannerT = setTimeout(() => hideJoyBanner(), 5000);
+    const bSeq = ++joyBannerSeq;
     /* 通关前最后一站只播前半句肯定短语，不念后半句安全提醒，以便干脆利落衔接「太棒啦，全部通关！」 */
     const isFinalHit = S.right >= LEVEL;
     const voSeq = (!isFinalHit && card && card.vo) ? [voKey, card.vo] : [voKey];
-    VO.playList(voSeq, isFinalHit ? 120 : 140, 110);
+    const started = VO.playList(voSeq, isFinalHit ? 120 : 140, 110, (played) => {
+      if (bSeq !== joyBannerSeq) return;
+      clearTimeout(joyBannerT);
+      joyBannerT = setTimeout(() => {
+        if (bSeq === joyBannerSeq) hideJoyBanner();
+      }, played ? 260 : 4500);
+    });
+    /* 安全兜底：防止极少数设备音频被拦截未触发 ended 时胶囊常驻（正常播完会由上方回调提前接管） */
+    if (started){
+      joyBannerT = setTimeout(() => {
+        if (bSeq === joyBannerSeq) hideJoyBanner();
+      }, 11500);
+    }
   }
 }
 function hideJoyBanner(){
