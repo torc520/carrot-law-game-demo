@@ -217,15 +217,15 @@
   #tip b{color:#E4671F;}
   #tip .subTip{display:block;font-size:16px;font-weight:600;color:#8A7058;margin-top:3px;letter-spacing:.6px;}
 
-  /* 调试按钮默认隐藏（保留 Shift+D 快捷调出，已调参数自动持久生效） */
-  #gear{position:absolute;right:26px;bottom:26px;width:60px;height:60px;border-radius:50%;z-index:56;
-    display:none;align-items:center;justify-content:center;cursor:pointer;
-    background:rgba(255,255,255,.82);border:2px solid rgba(255,255,255,.96);
-    box-shadow:0 8px 18px rgba(120,80,60,.2);transition:transform .15s,background .2s;}
+  /* 萝卜手感调参按钮（左下角不与右侧操作和声音按钮冲突，调好定型后一键隐藏） */
+  #gear{position:absolute;left:26px;bottom:62px;width:60px;height:60px;border-radius:50%;z-index:56;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    background:rgba(255,255,255,.88);border:2px solid rgba(255,255,255,.98);
+    box-shadow:0 8px 18px rgba(120,80,60,.22);transition:transform .15s,background .2s;}
   #gear:hover{background:#fff;transform:rotate(35deg);}
   #gear svg{width:28px;height:28px;fill:none;stroke:#8B6A4A;stroke-width:2;stroke-linecap:round;}
-  /* 描边与外观调参面板样式 */
-  #panel{position:absolute;right:26px;bottom:98px;width:410px;max-height:820px;overflow-y:auto;z-index:57;
+  /* 萝卜手感调参面板样式 */
+  #panel{position:absolute;left:26px;bottom:134px;width:410px;max-height:760px;overflow-y:auto;z-index:57;
     background:rgba(255,253,249,.97);border:2px solid #F2DEC0;border-radius:24px;padding:18px 20px 14px;
     box-shadow:0 20px 48px rgba(90,60,60,.26);display:none;font-size:15px;color:#6A5340;}
   #panel.on{display:block;}
@@ -262,17 +262,17 @@
   #cfgOut{margin-top:8px;font-size:11px;color:#A89484;word-break:break-all;line-height:1.4;
     background:#FAF4EC;padding:6px 8px;border-radius:8px;}
 
-  /* 结算数据（面向普法成效展示） */
-  .finRow{display:flex;gap:12px;justify-content:center;margin:12px 0 14px;}
-  .finBox{flex:1;min-width:0;text-align:center;background:#FFF6EC;border:2px solid #F7DFBC;border-radius:20px;padding:13px 6px;}
+  /* 结算数据（面向普法成效展示 · 大字清晰版） */
+  .finRow{display:flex;gap:14px;justify-content:center;margin:16px 0 18px;}
+  .finBox{flex:1;min-width:0;text-align:center;background:#FFF6EC;border:2.5px solid #F7DFBC;border-radius:22px;padding:18px 10px 16px;}
   .finBox.good{background:linear-gradient(180deg,#F0FFF6 0%,#E2FAEC 100%);border-color:#9BE2BA;}
-  .finBox span{display:block;font-size:34px;font-weight:900;color:#E4671F;line-height:1.15;white-space:nowrap;}
+  .finBox span{display:block;font-size:44px;font-weight:900;color:#E4671F;line-height:1.12;white-space:nowrap;}
   .finBox.good span{color:#159A5B;}
-  .finBox span small{font-size:17px;font-weight:800;margin-left:2px;opacity:.88;}
-  .finBox em{display:block;font-style:normal;font-size:14px;font-weight:700;color:#8D7560;letter-spacing:.5px;margin-top:4px;white-space:nowrap;}
-  .finBox.good em{color:#237E52;}
-  .finSummary{margin:0 0 20px;padding:10px 14px;border-radius:14px;background:#FFF9EE;border:1.5px dashed #F0CFA2;
-    font-size:16px;font-weight:700;color:#6E4B2A;line-height:1.45;text-align:left;}
+  .finBox span small{font-size:22px;font-weight:800;margin-left:2px;opacity:.88;}
+  .finBox em{display:block;font-style:normal;font-size:20px;font-weight:800;color:#7D644F;letter-spacing:.5px;margin-top:8px;white-space:nowrap;}
+  .finBox.good em{color:#1E7B4F;}
+  .finSummary{margin:0 0 22px;padding:14px 18px;border-radius:16px;background:#FFF9EE;border:2px dashed #F0CFA2;
+    font-size:22px;font-weight:700;color:#664324;line-height:1.5;text-align:left;}
   .finSummary b{color:#D95816;font-weight:900;}
 
   /* 蓄力环（屏幕层，精准跟随 sx/sy） */
@@ -435,9 +435,13 @@
     mask-image:radial-gradient(circle,rgba(0,0,0,.95) 18%,rgba(0,0,0,.45) 48%,rgba(0,0,0,0) 70%);}
   #ovFinish.on .finRays{opacity:1;animation:finRaySpin 20s linear infinite;}
   @keyframes finRaySpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
-  #ovFinish .card{z-index:2;
+  #ovFinish .card{z-index:2;width:1180px;padding:42px 44px 40px 52px;gap:30px;
     box-shadow:0 36px 86px rgba(80,45,20,.34),0 0 60px rgba(255,208,80,.48),
     inset 0 0 0 6px #fff,inset 0 0 0 11px #F6C25B;}
+  #ovFinish .card h2{font-size:46px;margin-bottom:8px;}
+  #ovFinish .card .k{font-size:24px;font-weight:800;letter-spacing:1.2px;margin-bottom:14px;}
+  #ovFinish .charSlot{flex:0 0 245px;}
+  #ovFinish .ovChar{max-width:240px;max-height:390px;}
   #ovFinish.on .card h2{animation:finTitleGlow 2.2s ease-in-out infinite;}
   @keyframes finTitleGlow{
     0%,100%{text-shadow:0 3px 0 rgba(255,235,170,.9),0 0 16px rgba(255,180,50,.35);}
@@ -765,11 +769,11 @@
     </div>
   </div>
 
-  <div id="gear" title="萝卜描边与外观调试"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></div>
+  <div id="gear" title="萝卜软硬手感调参"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg></div>
 
   <div id="panel">
-    <div class="phead"><span>萝卜描边与外观调参</span><b id="panelClose">收起</b></div>
-    <div class="psub">支持 1 条 / 2 条干净描边 · 实时生效 · 手感参数已保存隐藏</div>
+    <div class="phead"><span>萝卜软硬手感调参</span><b id="panelClose">收起</b></div>
+    <div class="psub">实时生效 · 边蓄力跳边微调 · 调好后点「复制当前参数」发我即可固化隐藏</div>
     <div id="panelBody"></div>
     <div class="pfoot">
       <button id="panelCopy" class="pri">复制当前参数</button>
@@ -1214,8 +1218,9 @@ const DEF_FEEL = {
   airSpeed: 0.86,     // 滞空时长倍率（越小越干脆利落）
   chargeMs: 1050,     // 蓄力满格时长(ms)
   platSquash: 0.31,   // 平台蓄力压扁深度（饱满弹韧，同时仍保留萝卜更软的层次感）
-  carrotSquash: 0.39, // 萝卜自身蓄力压扁深度（Q 弹有韧性，比平台更软但不过度软塌）
-  carrotSoftExp: 0.68,// 萝卜压缩软度曲线（<1 快启更软，略收紧更有弹韧感）
+  carrotSquash: 0.34, // 萝卜自身蓄力压扁深度（略硬回一点，紧实 Q 弹）
+  carrotSoftExp: 0.78,// 萝卜压缩软度曲线（越大前段越硬稳，越小一按就软）
+  carrotStretch: 0.68,// 萝卜蓄力横向鼓胖倍率（越小越硬实，越大越 Q 弹鼓肚）
   platSoftExp: 0.98,  // 平台压缩硬度曲线（顺滑跟压，比萝卜略稳更有支撑感）
   landBounce: 1.15,   // 落地果冻回弹力度
   zoom: 1.24,         // 镜头拉近倍率
@@ -1230,12 +1235,13 @@ try {
     /* 无损兼容旧版 squashAmt：保留用户已调好的其他手感，同时升级至软萝卜+稳平台物理曲线 */
     if (saved.platSquash == null && saved.squashAmt != null) FEEL.platSquash = saved.squashAmt;
     delete FEEL.squashAmt;
-    if (!saved._softV55){
+    if (!saved._softV57){
       FEEL.platSquash = DEF_FEEL.platSquash;
       FEEL.carrotSquash = DEF_FEEL.carrotSquash;
       FEEL.carrotSoftExp = DEF_FEEL.carrotSoftExp;
+      FEEL.carrotStretch = DEF_FEEL.carrotStretch;
       FEEL.platSoftExp = DEF_FEEL.platSoftExp;
-      FEEL._softV55 = 1;
+      FEEL._softV57 = 1;
     }
     localStorage.setItem('carrotFeelV2', JSON.stringify(FEEL));
   }
@@ -1243,7 +1249,7 @@ try {
 function saveFeel(){ try { localStorage.setItem('carrotFeelV2', JSON.stringify(FEEL)); } catch (e) {} }
 /* 物理软硬非线性压缩曲线：萝卜更软（快启先压扁）、积木更扎实（缓启后下沉） */
 function platSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.platSoftExp || 0.98); }
-function carrotSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.carrotSoftExp || 0.68); }
+function carrotSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.carrotSoftExp || 0.78); }
 function platSquashK(t){ return 1 - FEEL.platSquash * platSquashT(t); }
 
 function playX0(){ return Math.round(FEEL.anchorX / FEEL.zoom); }
@@ -2827,8 +2833,9 @@ function chargeFrame(){
   const cy = carrotY(k);
   const jitter = t > 0.72 ? Math.sin(now * 0.09) * (t - 0.72) * 5.0 : 0;
   setCarrot((p ? p.x : CARROT_X0) + jitter, cy, 0);
-  /* 萝卜比平台更软：快启曲线让萝卜一按就Q弹压扁、适度鼓胖，随后带动积木下压 */
-  cwrap.style.transform = 'scale(' + (1 + csq * 0.72 * tc) + ',' + (1 - csq * tc) + ')';
+  /* 萝卜蓄力形变：按可调参数 carrotSquash / carrotSoftExp / carrotStretch 实时驱动 */
+  const cstr = (FEEL.carrotStretch != null ? FEEL.carrotStretch : 0.68);
+  cwrap.style.transform = 'scale(' + (1 + csq * cstr * tc) + ',' + (1 - csq * tc) + ')';
   /* 蓄力超过 40% 自动眯眼憋大招，可爱又有力感 */
   if (t > 0.40) setFace('blink', 0, false);
   if (p){
@@ -3917,121 +3924,58 @@ function demoHop(){
   }, 460);
 }
 
-/* ================= 萝卜描边与外观调参面板（手感参数已隐藏保留在后台） ================= */
-const PRESET_C1 = ['#FFFFFF', '#FFF8DC', '#FFE4B5', '#E6FFFA', '#FFE4E6'];
-const PRESET_C2 = ['#E87A24', '#7C4A22', '#4A2C1D', '#38BDF8', '#F472B6', '#22C55E'];
-
+/* ================= 萝卜软硬手感调参面板（外观与描边参数已固化在后台） ================= */
+const FEEL_SLIDERS = [
+  { sec: '🥕 萝卜软硬手感（数值越往硬方向调越紧实）', items: [
+    { k: 'carrotSquash',  name: '萝卜压扁深度', tip: '越小越硬 · 越大越软扁', min: 0.10, max: 0.55, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+    { k: 'carrotSoftExp', name: '萝卜前段硬度', tip: '越大越硬稳 · 越小一按即软', min: 0.35, max: 1.60, step: 0.02, fmt: v => Number(v).toFixed(2) },
+    { k: 'carrotStretch', name: '萝卜横向鼓胖', tip: '越小越硬实 · 越大越 Q 弹鼓肚', min: 0.20, max: 1.10, step: 0.02, fmt: v => Number(v).toFixed(2) },
+    { k: 'landBounce',    name: '落地回弹力度', tip: '落地果冻回弹幅度', min: 0.50, max: 1.60, step: 0.05, fmt: v => Number(v).toFixed(2) }
+  ]},
+  { sec: '🧱 平台对照参考（如无需改动可保持默认）', items: [
+    { k: 'platSquash',  name: '平台压扁深度', tip: '越小越硬 · 越大越软', min: 0.08, max: 0.45, step: 0.01, fmt: v => Math.round(v * 100) + '%' },
+    { k: 'platSoftExp', name: '平台前段硬度', tip: '越大越稳 · 越小越快下沉', min: 0.50, max: 1.60, step: 0.02, fmt: v => Number(v).toFixed(2) }
+  ]}
+];
+function feelExportObj(){
+  return {
+    carrotSquash: FEEL.carrotSquash,
+    carrotSoftExp: FEEL.carrotSoftExp,
+    carrotStretch: FEEL.carrotStretch,
+    landBounce: FEEL.landBounce,
+    platSquash: FEEL.platSquash,
+    platSoftExp: FEEL.platSoftExp
+  };
+}
 function buildPanel(){
   const box = document.getElementById('panelBody');
-  box.innerHTML =
-    '<div class="pseg" id="segOutline">' +
-      '<button data-v="0">无描边</button>' +
-      '<button data-v="1">1 条描边</button>' +
-      '<button data-v="2">2 条描边</button>' +
-    '</div>' +
-    '<div class="psec" id="secO1">' +
-      '<div class="psecTitle">第 1 条描边（内层）</div>' +
-      '<div class="colorBar" id="cb1">' +
-        PRESET_C1.map(c => '<button class="swatch" data-c="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join('') +
-        '<input type="color" class="colorPick" id="cp1" title="自定义颜色">' +
-        '<span class="colorHex" id="hex1"></span>' +
-      '</div>' +
-      '<div class="prow"><label><span>粗细<small>px</small></span><b id="v_o1w"></b></label>' +
-        '<input type="range" id="in_o1w" min="0.5" max="10" step="0.5"></div>' +
-    '</div>' +
-    '<div class="psec" id="secO2">' +
-      '<div class="psecTitle">第 2 条描边（外层 · 选 2 条边生效）</div>' +
-      '<div class="colorBar" id="cb2">' +
-        PRESET_C2.map(c => '<button class="swatch" data-c="' + c + '" style="background:' + c + '" title="' + c + '"></button>').join('') +
-        '<input type="color" class="colorPick" id="cp2" title="自定义颜色">' +
-        '<span class="colorHex" id="hex2"></span>' +
-      '</div>' +
-      '<div class="prow"><label><span>粗细<small>px</small></span><b id="v_o2w"></b></label>' +
-        '<input type="range" id="in_o2w" min="0.5" max="10" step="0.5"></div>' +
-    '</div>' +
+  box.innerHTML = FEEL_SLIDERS.map(g =>
     '<div class="psec">' +
-      '<div class="psecTitle">站位居中 &amp; 背景音乐</div>' +
-      '<div class="prow"><label><span>萝卜水平微调<small>0 为平台正中</small></span><b id="v_cox"></b></label>' +
-        '<input type="range" id="in_cox" min="-30" max="30" step="1"></div>' +
-      '<div class="prow"><label><span>背景音乐音量<small>轻松小镇 BGM</small></span><b id="v_bgm"></b></label>' +
-        '<input type="range" id="in_bgm" min="0" max="1" step="0.05"></div>' +
-    '</div>';
-
-  box.querySelectorAll('#segOutline button').forEach(btn => {
-    btn.addEventListener('click', () => {
-      LOOK.outlineCount = parseInt(btn.getAttribute('data-v'), 10);
-      saveLook(); applyCarrotOutline(); refreshPanel();
+      '<div class="psecTitle">' + g.sec + '</div>' +
+      g.items.map(it =>
+        '<div class="prow"><label><span>' + it.name + '<small>' + it.tip + '</small></span><b id="v_' + it.k + '"></b></label>' +
+        '<input type="range" id="in_' + it.k + '" min="' + it.min + '" max="' + it.max + '" step="' + it.step + '"></div>'
+      ).join('') +
+    '</div>'
+  ).join('');
+  FEEL_SLIDERS.forEach(g => g.items.forEach(it => {
+    document.getElementById('in_' + it.k).addEventListener('input', function(){
+      FEEL[it.k] = parseFloat(this.value);
+      saveFeel();
+      refreshPanel();
     });
-  });
-  function bindColor(barId, pickId, key){
-    box.querySelectorAll('#' + barId + ' .swatch').forEach(sw => {
-      sw.addEventListener('click', () => {
-        LOOK[key] = sw.getAttribute('data-c');
-        saveLook(); applyCarrotOutline(); refreshPanel();
-      });
-    });
-    document.getElementById(pickId).addEventListener('input', function(){
-      LOOK[key] = this.value.toUpperCase();
-      saveLook(); applyCarrotOutline(); refreshPanel();
-    });
-  }
-  bindColor('cb1', 'cp1', 'outline1Color');
-  bindColor('cb2', 'cp2', 'outline2Color');
-
-  document.getElementById('in_o1w').addEventListener('input', function(){
-    LOOK.outline1Width = parseFloat(this.value);
-    saveLook(); applyCarrotOutline(); refreshPanel();
-  });
-  document.getElementById('in_o2w').addEventListener('input', function(){
-    LOOK.outline2Width = parseFloat(this.value);
-    saveLook(); applyCarrotOutline(); refreshPanel();
-  });
-  document.getElementById('in_cox').addEventListener('input', function(){
-    LOOK.carrotOffsetX = parseInt(this.value, 10);
-    saveLook();
-    const p = pAt(S.cur);
-    if (p && (S.phase === 'ready' || S.phase === 'charging')){
-      setCarrot(p.x, carrotY(S.phase === 'charging' ? platSquashK(S.charge) : 1), 0);
-    }
-    refreshPanel();
-  });
-  document.getElementById('in_bgm').addEventListener('input', function(){
-    LOOK.bgmVol = parseFloat(this.value);
-    saveLook();
-    if (S.sound && LOOK.bgmVol > 0) BGM.start();
-    BGM.syncVol();
-    refreshPanel();
-  });
+  }));
 }
 function updateCfgOut(){
   const tag = document.getElementById('cfgOut');
-  if (tag) tag.textContent = JSON.stringify(LOOK);
+  if (tag) tag.textContent = JSON.stringify(feelExportObj());
 }
 function refreshPanel(){
-  const cnt = LOOK.outlineCount;
-  document.querySelectorAll('#segOutline button').forEach(btn => {
-    btn.classList.toggle('on', parseInt(btn.getAttribute('data-v'), 10) === cnt);
-  });
-  document.getElementById('secO1').classList.toggle('dim', cnt < 1);
-  document.getElementById('secO2').classList.toggle('dim', cnt < 2);
-
-  const c1 = (LOOK.outline1Color || '#FFFFFF').toUpperCase();
-  const c2 = (LOOK.outline2Color || '#E87A24').toUpperCase();
-  document.getElementById('cp1').value = c1;
-  document.getElementById('hex1').textContent = c1;
-  document.getElementById('cp2').value = c2;
-  document.getElementById('hex2').textContent = c2;
-  document.querySelectorAll('#cb1 .swatch').forEach(sw => sw.classList.toggle('on', sw.getAttribute('data-c').toUpperCase() === c1));
-  document.querySelectorAll('#cb2 .swatch').forEach(sw => sw.classList.toggle('on', sw.getAttribute('data-c').toUpperCase() === c2));
-
-  document.getElementById('in_o1w').value = LOOK.outline1Width;
-  document.getElementById('v_o1w').textContent = LOOK.outline1Width + ' px';
-  document.getElementById('in_o2w').value = LOOK.outline2Width;
-  document.getElementById('v_o2w').textContent = LOOK.outline2Width + ' px';
-  document.getElementById('in_cox').value = LOOK.carrotOffsetX;
-  document.getElementById('v_cox').textContent = (LOOK.carrotOffsetX > 0 ? '+' : '') + LOOK.carrotOffsetX + ' px';
-  document.getElementById('in_bgm').value = LOOK.bgmVol;
-  document.getElementById('v_bgm').textContent = Math.round(LOOK.bgmVol * 100) + '%';
+  FEEL_SLIDERS.forEach(g => g.items.forEach(it => {
+    const val = FEEL[it.k] != null ? FEEL[it.k] : DEF_FEEL[it.k];
+    document.getElementById('in_' + it.k).value = val;
+    document.getElementById('v_' + it.k).textContent = it.fmt(val);
+  }));
   updateCfgOut();
 }
 function togglePanel(force){
@@ -4251,16 +4195,18 @@ document.getElementById('finHome').onclick = function(){
 document.getElementById('gear').onclick = function(){ togglePanel(); };
 document.getElementById('panelClose').onclick = function(){ togglePanel(false); };
 document.getElementById('panelReset').onclick = function(){
-  LOOK = Object.assign({}, DEF_LOOK);
-  saveLook(); applyCarrotOutline(); BGM.syncVol(); refreshPanel();
-  const p = pAt(S.cur);
-  if (p && (S.phase === 'ready' || S.phase === 'charging')){
-    setCarrot(p.x, carrotY(S.phase === 'charging' ? platSquashK(S.charge) : 1), 0);
-  }
+  FEEL.carrotSquash = DEF_FEEL.carrotSquash;
+  FEEL.carrotSoftExp = DEF_FEEL.carrotSoftExp;
+  FEEL.carrotStretch = DEF_FEEL.carrotStretch;
+  FEEL.landBounce = DEF_FEEL.landBounce;
+  FEEL.platSquash = DEF_FEEL.platSquash;
+  FEEL.platSoftExp = DEF_FEEL.platSoftExp;
+  saveFeel();
+  refreshPanel();
 };
 document.getElementById('panelCopy').onclick = function(){
   const btn = this;
-  const txt = JSON.stringify(LOOK);
+  const txt = JSON.stringify(feelExportObj());
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(() => {
       btn.textContent = '已复制 ✓';
