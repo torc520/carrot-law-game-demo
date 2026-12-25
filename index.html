@@ -8,10 +8,12 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;
     -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;}
-  html,body{margin:0;height:100%;background:#0b1020;overflow:hidden;overscroll-behavior:none;
+  html,body{margin:0;height:100%;background:#8CCDF4;overflow:hidden;overscroll-behavior:none;
     touch-action:none;font-family:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
   img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;}
-  #fit{position:fixed;inset:0;background:#0b1020;}
+  /* 无缝宽屏延展背景：彻底消灭手机超宽横屏下的左右死黑边，与小镇蓝天草地自然融为一体 */
+  #fit{position:fixed;inset:0;overflow:hidden;
+    background:linear-gradient(180deg,#8BCBF3 0%,#B9E4FB 36%,#D8F0DA 64%,#9AD066 78%,#84B852 89%,#8B6244 95%,#6D4830 100%);}
   #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
     touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;}
 
@@ -245,13 +247,14 @@
     pointer-events:none;will-change:transform,opacity;}
   .ribbon{position:absolute;border-radius:4px;pointer-events:none;will-change:transform,opacity;
     box-shadow:0 2px 6px rgba(0,0,0,.12);}
-  .praisePop{position:absolute;font-size:50px;font-weight:900;color:#FFF9E6;z-index:49;pointer-events:none;
+  /* 答对空中鼓励语：电视综艺字幕级高清晰样式（paint-order 外描边不吃字，去掉发虚发光，手机小屏一眼看清） */
+  .praisePop{position:absolute;font-size:54px;font-weight:900;color:#FFFFFF;z-index:49;pointer-events:none;
     white-space:nowrap;letter-spacing:2.5px;
-    -webkit-text-stroke:2.2px #1B8A4C;
-    text-shadow:0 5px 0 #146B3A,0 10px 26px rgba(34,197,94,.52);
+    paint-order:stroke fill;-webkit-text-stroke:8px #147440;
+    text-shadow:0 6px 0 #0D522C,0 10px 18px rgba(10,55,28,.34);
     animation:praiseBounce 1.65s cubic-bezier(.18,1.34,.36,1) forwards;}
-  .praisePop.mega{font-size:56px;color:#FFF59D;-webkit-text-stroke:2.5px #D96B0A;
-    text-shadow:0 6px 0 #B34E05,0 0 30px rgba(255,205,65,.98);}
+  .praisePop.mega{font-size:60px;color:#FFF8B8;paint-order:stroke fill;-webkit-text-stroke:9px #C25306;
+    text-shadow:0 6px 0 #8C3802,0 10px 20px rgba(130,48,4,.42);}
   @keyframes praiseBounce{
     0%{transform:translate(-50%,16px) scale(.42) rotate(-5deg);opacity:0;}
     16%{transform:translate(-50%,-10px) scale(1.15) rotate(2.5deg);opacity:1;}
@@ -317,11 +320,11 @@
   #introGuide .igTitle b{color:#15803D;background:#DCFCE7;padding:2px 12px;border-radius:14px;border:2px solid #86EFAC;}
   #introGuide .igSub{font-size:18px;font-weight:700;color:#A16207;margin-top:3px;}
 
-  /* 💨 踩空无框立体美术字提示（与空中鼓励语同系风格，位置更低、字号更大、无外框更清爽） */
+  /* 💨 踩空无框立体美术字提示（高对比度利落外描边，去发花糊影，手机小屏清晰锐利） */
   #fallToast{position:absolute;left:50%;top:268px;z-index:49;pointer-events:none;
-    white-space:nowrap;font-size:48px;font-weight:900;letter-spacing:2.5px;
-    color:#FFF8E7;-webkit-text-stroke:2.4px #C2410C;
-    text-shadow:0 5px 0 #9A3412,0 11px 26px rgba(154,52,18,.42);
+    white-space:nowrap;font-size:52px;font-weight:900;letter-spacing:2.5px;
+    color:#FFFFFF;paint-order:stroke fill;-webkit-text-stroke:8px #B8420E;
+    text-shadow:0 6px 0 #822A06,0 10px 18px rgba(110,36,8,.34);
     opacity:0;transform:translate(-50%,16px) scale(.5);}
   #fallToast.on{animation:fallPop 1.55s cubic-bezier(.18,1.34,.36,1) forwards;}
   @keyframes fallPop{
@@ -492,16 +495,49 @@
     font-size:17px;letter-spacing:1px;pointer-events:none;}
   #ovHelp.ov,#ovAbout.ov{z-index:66;}
 
-  /* 竖屏提示 */
-  #rotate{display:none;position:fixed;inset:0;z-index:99;background:#150e20;flex-direction:column;
-    align-items:center;justify-content:center;gap:26px;}
-  #rotate .ph{width:86px;height:140px;border:5px solid #fff;border-radius:16px;position:relative;
-    animation:rot 2.6s ease-in-out infinite;}
-  #rotate .ph::after{content:"";position:absolute;left:50%;bottom:9px;transform:translateX(-50%);
-    width:26px;height:4px;border-radius:3px;background:#fff;}
-  @keyframes rot{0%,38%{transform:rotate(0)}58%,100%{transform:rotate(-90deg)}}
-  #rotate p{font-size:19px;letter-spacing:6px;color:#FFD7A8;margin:0;}
-  @media (orientation:portrait) and (max-width:900px){#rotate{display:flex;}}
+  /* 竖屏品牌柔光引导页（带强制横屏兜底按钮，解决手机开启“竖屏锁定”卡死痛点） */
+  #rotate{display:none;position:fixed;inset:0;z-index:99;padding:28px;
+    background:linear-gradient(180deg,#8BCBF3 0%,#CBEBFC 52%,#B6E296 86%,#96C96A 100%);
+    flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+  #rotate .rotCard{background:rgba(255,253,247,.94);border:4px solid #FFFFFF;border-radius:30px;
+    padding:34px 28px 30px;max-width:340px;width:90%;
+    box-shadow:0 20px 50px rgba(45,88,120,.22),0 0 0 4px rgba(255,205,112,.55);
+    display:flex;flex-direction:column;align-items:center;gap:18px;}
+  #rotate .ph{width:64px;height:106px;border:5px solid #EE7422;border-radius:14px;position:relative;
+    background:#FFF7EB;box-shadow:0 6px 16px rgba(238,116,34,.18);
+    animation:rot 2.4s ease-in-out infinite;}
+  #rotate .ph::after{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+    width:20px;height:4px;border-radius:3px;background:#EE7422;}
+  @keyframes rot{0%,35%{transform:rotate(0)}55%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+  #rotate h3{margin:2px 0 0;font-size:22px;font-weight:900;color:#78350F;letter-spacing:2px;}
+  #rotate p{font-size:14px;line-height:1.6;color:#8B6A4A;margin:0;letter-spacing:.5px;}
+  #btnForceLand{margin-top:4px;border:0;border-radius:99px;padding:13px 28px;cursor:pointer;
+    font-size:16px;font-weight:900;letter-spacing:1.5px;color:#FFFFFF;
+    background:linear-gradient(180deg,#FF9E3D,#EE6C18);
+    box-shadow:0 6px 0 #C44E0A,0 12px 22px rgba(200,80,15,.30);}
+  #btnForceLand:active{transform:translateY(3px);box-shadow:0 3px 0 #C44E0A;}
+  @media (orientation:portrait) and (max-width:900px){
+    body:not(.force-land) #rotate{display:flex;}
+  }
+
+  /* 📱 一套代码自动适配手机触屏端（大拇指友好大按钮 + 隐藏空格键提示 + 版权字号清晰化） */
+  @media (pointer: coarse), (max-width: 960px){
+    .rvContinueWrap{right:74px;bottom:44px;}
+    .rvContinueWrap .wBtn{height:108px;padding:0 78px;border-radius:56px;font-size:38px;letter-spacing:6px;
+      border-width:6px;box-shadow:0 11px 0 #BE123C,0 20px 36px rgba(225,29,72,.40);}
+    .rvContinueWrap .wHint{display:none;}
+    .ic{width:64px;height:64px;}
+    .ic svg{width:30px;height:30px;}
+    .pill{height:62px;font-size:21px;padding:0 24px;}
+    .pill b{font-size:27px;}
+    .foot{font-size:20px;bottom:12px;color:rgba(255,255,255,.94);text-shadow:0 2px 6px rgba(0,0,0,.55);}
+  }
+  body.force-land .rvContinueWrap{right:74px;bottom:44px;}
+  body.force-land .rvContinueWrap .wBtn{height:108px;padding:0 78px;border-radius:56px;font-size:38px;letter-spacing:6px;}
+  body.force-land .rvContinueWrap .wHint{display:none;}
+  body.force-land .foot{font-size:20px;bottom:12px;color:rgba(255,255,255,.94);text-shadow:0 2px 6px rgba(0,0,0,.55);}
+  #btnFs{display:none;}
+  #btnFs.avail{display:flex;}
 </style>
 </head>
 <body>
@@ -550,6 +586,7 @@
     <div class="ic" id="btnHelp" title="玩法说明"><svg viewBox="0 0 24 24"><path d="M9.2 9.6a3 3 0 115 2.3c-.9.9-2.2 1.4-2.2 2.9"/><path d="M12 18.4h.01"/></svg></div>
     <div class="ic" id="btnHome" title="返回首页"><svg viewBox="0 0 24 24"><path d="M4 11.2L12 5l8 6.2"/><path d="M6.6 10.2V19h10.8v-8.8"/><path d="M10.2 19v-4.6h3.6V19"/></svg></div>
     <div class="ic" id="btnRetry" title="重新开始"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.9-6.2"/><path d="M20 3.6v4.6h-4.6"/></svg></div>
+    <div class="ic" id="btnFs" title="全屏体验"><svg id="fsIcon" viewBox="0 0 24 24"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg></div>
   </div>
 
   <div id="tip"></div>
@@ -650,7 +687,14 @@
     <button class="big" id="aboutOk">返 回</button>
   </div></div>
 </div></div>
-<div id="rotate"><div class="ph"></div><p>横过来玩更爽</p></div>
+<div id="rotate">
+  <div class="rotCard">
+    <div class="ph"></div>
+    <h3>横屏游玩更尽兴</h3>
+    <p>请将手机横过来，即可大屏畅玩《可爱萝卜切》<br>若未自动旋转，可关闭手机「竖屏锁定」或点击下方按钮</p>
+    <button id="btnForceLand" type="button">直接横屏游玩 ↻</button>
+  </div>
+</div>
 
 <script>
 /* ================= 素材（精简为当前游戏唯一用到的 22 个核心资产） ================= */
@@ -959,9 +1003,38 @@ function getMasterVol(){
 function actx(){
   if (!ac){ try{ ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
   if (ac && !masterBus){
+    /* 🎚️ 母带暖声总线：低中频温暖补偿 + 切掉手机微型喇叭刺耳高频 + 动态限幅器彻底防破音 */
+    const isMobile = /Android|iPhone|iPad|iPod|MicroMessenger/i.test(navigator.userAgent || '') || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     masterBus = ac.createGain();
     masterBus.gain.setValueAtTime(getMasterVol(), ac.currentTime);
-    masterBus.connect(ac.destination);
+
+    const warmPeak = ac.createBiquadFilter();
+    warmPeak.type = 'peaking';
+    warmPeak.frequency.setValueAtTime(320, ac.currentTime);
+    warmPeak.Q.setValueAtTime(0.9, ac.currentTime);
+    warmPeak.gain.setValueAtTime(isMobile ? 3.2 : 1.8, ac.currentTime);
+
+    const warmLP = ac.createBiquadFilter();
+    warmLP.type = 'lowpass';
+    warmLP.frequency.setValueAtTime(isMobile ? 3600 : 6200, ac.currentTime);
+    warmLP.Q.setValueAtTime(0.65, ac.currentTime);
+
+    const limiter = ac.createDynamicsCompressor ? ac.createDynamicsCompressor() : null;
+    if (limiter){
+      limiter.threshold.setValueAtTime(-14, ac.currentTime);
+      limiter.knee.setValueAtTime(18, ac.currentTime);
+      limiter.ratio.setValueAtTime(5, ac.currentTime);
+      limiter.attack.setValueAtTime(0.004, ac.currentTime);
+      limiter.release.setValueAtTime(0.14, ac.currentTime);
+      masterBus.connect(warmPeak);
+      warmPeak.connect(warmLP);
+      warmLP.connect(limiter);
+      limiter.connect(ac.destination);
+    } else {
+      masterBus.connect(warmPeak);
+      warmPeak.connect(warmLP);
+      warmLP.connect(ac.destination);
+    }
   }
   if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
   return ac;
@@ -1107,12 +1180,12 @@ function sfxApplause(intense){
   const buf = getPinkClapBuf(c);
   const t0 = c.currentTime + 0.08;
 
-  /* 公共低通温暖总线（切掉 2500Hz 以上毛刺，呈现剧场温暖掌声质感） */
+  /* 公共低通温暖总线（切掉 1950Hz 以上毛刺，手机外放也能呈现温暖厚实的剧场掌声） */
   const bus = c.createBiquadFilter();
   bus.type = 'lowpass';
-  bus.frequency.setValueAtTime(2450, t0);
+  bus.frequency.setValueAtTime(1950, t0);
   const busGain = c.createGain();
-  busGain.gain.setValueAtTime(intense ? 0.95 : 0.78, t0);
+  busGain.gain.setValueAtTime(intense ? 0.85 : 0.70, t0);
   bus.connect(busGain);
   busGain.connect(audioOut());
 
@@ -1176,25 +1249,24 @@ function sfxCombo(combo, isPerfect){
   sfxTone(f * 1.5, f * 1.52, 0.34, 'sine', 0.12, 0.13);
   sfxTone(f * 2, f * 2.02, 0.42, 'sine', isPerfect ? 0.13 : 0.095, 0.18);
 
-  /* 3. 热烈欢呼声“耶—！哇哦！”（双共振峰人声模拟，上扬拉长充满喜悦） */
+  /* 3. 温暖欢快和弦共鸣（用圆润三角波代替锯齿波，手机外放不再尖刺廉价） */
   const c = actx();
   if (c && S.sound && !S.demo){
-    const t0 = c.currentTime + 0.07;
+    const t0 = c.currentTime + 0.06;
     [
-      { f0: 440, f1: 680, f2: 610, form: 1350, dur: 0.46, vol: 0.095, d: 0 },
-      { f0: 554, f1: 830, f2: 760, form: 1950, dur: 0.48, vol: 0.085, d: 0.03 },
-      { f0: 659, f1: 988, f2: 920, form: 2450, dur: 0.44, vol: 0.065, d: 0.06 }
+      { f0: 440, f1: 659, f2: 587, form: 1200, dur: 0.42, vol: 0.075, d: 0 },
+      { f0: 554, f1: 784, f2: 740, form: 1650, dur: 0.44, vol: 0.065, d: 0.03 },
+      { f0: 659, f1: 880, f2: 830, form: 2050, dur: 0.40, vol: 0.050, d: 0.06 }
     ].forEach(v => {
       const t = t0 + v.d;
       const o = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain();
-      o.type = 'sawtooth';
+      o.type = 'triangle';
       o.frequency.setValueAtTime(v.f0, t);
       o.frequency.exponentialRampToValueAtTime(v.f1, t + 0.14);
       o.frequency.exponentialRampToValueAtTime(v.f2, t + v.dur);
-      flt.type = 'bandpass';
-      flt.frequency.setValueAtTime(v.form * 0.85, t);
-      flt.frequency.linearRampToValueAtTime(v.form * 1.15, t + 0.16);
-      flt.Q.value = 3.2;
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(v.form, t);
+      flt.Q.value = 1.4;
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(v.vol, t + 0.05);
       g.gain.setValueAtTime(v.vol * 0.85, t + 0.22);
@@ -1228,27 +1300,27 @@ function sfxGentle(){
     const o = c.createOscillator();
     const flt = c.createBiquadFilter();
     const g = c.createGain();
-    o.type = 'sawtooth';
+    o.type = 'triangle';
     o.frequency.setValueAtTime(n.f, t);
     o.frequency.exponentialRampToValueAtTime(n.f * n.bend, t + n.dur);
     /* 最后一个长音加滑稽喜剧颤音（Vibrato） */
     if (n.vib){
       const lfo = c.createOscillator(), lg = c.createGain();
-      lfo.frequency.setValueAtTime(5.6, t);
-      lg.gain.setValueAtTime(5.5, t);
+      lfo.frequency.setValueAtTime(5.4, t);
+      lg.gain.setValueAtTime(4.8, t);
       lfo.connect(lg); lg.connect(o.frequency);
       lfo.start(t + 0.08); lfo.stop(t + n.dur + 0.05);
     }
-    /* 铜管弱音器“Wah”扫频滤镜，圆润温暖不刺耳 */
+    /* 温和圆号/弱音铜管滤波，彻底消除手机外放锯齿杂音 */
     flt.type = 'lowpass';
-    flt.Q.value = 3.6;
-    flt.frequency.setValueAtTime(520, t);
-    flt.frequency.exponentialRampToValueAtTime(1450, t + 0.07);
-    flt.frequency.exponentialRampToValueAtTime(580, t + n.dur);
+    flt.Q.value = 2.2;
+    flt.frequency.setValueAtTime(460, t);
+    flt.frequency.exponentialRampToValueAtTime(980, t + 0.07);
+    flt.frequency.exponentialRampToValueAtTime(480, t + n.dur);
 
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.13, t + 0.035);
-    g.gain.setValueAtTime(0.115, t + n.dur * 0.72);
+    g.gain.linearRampToValueAtTime(0.16, t + 0.035);
+    g.gain.setValueAtTime(0.14, t + n.dur * 0.72);
     g.gain.exponentialRampToValueAtTime(0.0001, t + n.dur + 0.03);
 
     o.connect(flt); flt.connect(g); g.connect(audioOut());
@@ -1292,7 +1364,15 @@ function sfxGrandApplause(){
   const c = actx();
   if (!c || !S.sound || S.demo) return;
   const t0 = c.currentTime + 0.12;
-  const bus = audioOut();
+  /* 通关掌声也经过 1950Hz 温暖低通滤波，避免手机外放出现沙沙噪音 */
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(1950, t0);
+  const lpGain = c.createGain();
+  lpGain.gain.setValueAtTime(0.82, t0);
+  lp.connect(lpGain);
+  lpGain.connect(audioOut());
+  const bus = lp;
   if (!grandClapBuf){
     const len = Math.floor(c.sampleRate * 0.075);
     grandClapBuf = c.createBuffer(1, len, c.sampleRate);
@@ -3166,7 +3246,17 @@ function tryBootBgm(){
 ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
   window.addEventListener(ev, tryBootBgm, { passive: true });
 });
-/* 手机端/微信内置浏览器防误触加固：禁止长按弹“保存图片”菜单、禁止选中文本、禁止拖拽图片、支持微信音频自动唤醒 */
+/* 手机端/微信内置浏览器防误触加固：彻底封印 iOS 微信长按弹出“搜一搜/翻译”气泡、禁止选中/拖拽、自动唤醒音频 */
+stage.addEventListener('touchstart', function(e){
+  if (e.target.closest('.ic') || e.target.closest('.volPop') || e.target.closest('button') ||
+      e.target.closest('#panel') || e.target.closest('#gear') || e.target.closest('#openAbout') ||
+      e.target.closest('input')) return;
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
+stage.addEventListener('touchmove', function(e){
+  if (e.target.closest('input') || e.target.closest('#panel')) return;
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
 window.addEventListener('contextmenu', e => e.preventDefault());
 window.addEventListener('selectstart', e => e.preventDefault());
 window.addEventListener('dragstart', e => e.preventDefault());
@@ -3277,12 +3367,69 @@ document.getElementById('panelCopy').onclick = function(){
   }
 };
 
+/* ⛶ 一键全屏体验（桌面端 & 安卓浏览器自动显示；不支持全屏 API 的 iOS 微信自动隐藏不占位） */
+const btnFs = document.getElementById('btnFs');
+const fsIcon = document.getElementById('fsIcon');
+const canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+if (btnFs && canFs){
+  btnFs.classList.add('avail');
+  const syncFsIcon = () => {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    btnFs.title = isFs ? '退出全屏' : '全屏体验';
+    if (fsIcon){
+      fsIcon.innerHTML = isFs
+        ? '<path d="M8 4v4H4M16 4v4h4M8 20v-4H4M16 20v-4h4"/>'
+        : '<path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/>';
+    }
+    setTimeout(fit, 60);
+  };
+  btnFs.onclick = function(e){
+    e.stopPropagation();
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    try {
+      if (!isFs){
+        const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+        if (req) req.call(document.documentElement);
+      } else {
+        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        if (ex) ex.call(document);
+      }
+    } catch(err){}
+  };
+  document.addEventListener('fullscreenchange', syncFsIcon);
+  document.addEventListener('webkitfullscreenchange', syncFsIcon);
+}
+
+/* 📱 竖屏锁定兜底：点击“直接横屏游玩”可将舞台旋转 90° 铺满竖屏；手机真正横过来时自动恢复 */
+const btnForceLand = document.getElementById('btnForceLand');
+if (btnForceLand){
+  btnForceLand.onclick = function(){
+    document.body.classList.add('force-land');
+    tryBootBgm();
+    fit();
+  };
+}
+
 function fit(){
-  const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-  stage.style.transform = 'translate(' + ((window.innerWidth - 1920 * s) / 2) + 'px,' +
-    ((window.innerHeight - 1080 * s) / 2) + 'px) scale(' + s + ')';
+  const vw = window.innerWidth, vh = window.innerHeight;
+  /* 若设备已自然横屏，自动退出强制旋转模式 */
+  if (vw > vh && document.body.classList.contains('force-land')){
+    document.body.classList.remove('force-land');
+  }
+  if (document.body.classList.contains('force-land') && vh > vw){
+    /* 顺时针旋转 90° 居中铺满竖屏：stage 的 1920 宽对应 vh，1080 高对应 vw */
+    const s = Math.min(vh / 1920, vw / 1080);
+    const tx = (vw + 1080 * s) / 2;
+    const ty = (vh - 1920 * s) / 2;
+    stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) rotate(90deg) scale(' + s + ')';
+  } else {
+    const s = Math.min(vw / 1920, vh / 1080);
+    stage.style.transform = 'translate(' + ((vw - 1920 * s) / 2) + 'px,' +
+      ((vh - 1080 * s) / 2) + 'px) scale(' + s + ')';
+  }
 }
 window.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 120));
 
 buildPanel();
 applyCarrotOutline();
