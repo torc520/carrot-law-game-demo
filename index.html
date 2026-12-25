@@ -262,11 +262,18 @@
   #cfgOut{margin-top:8px;font-size:11px;color:#A89484;word-break:break-all;line-height:1.4;
     background:#FAF4EC;padding:6px 8px;border-radius:8px;}
 
-  /* 结算数据 */
-  .finRow{display:flex;gap:14px;justify-content:center;margin:14px 0 24px;}
-  .finBox{flex:1;background:#FFF6EC;border:2px solid #F7DFBC;border-radius:20px;padding:14px 8px;}
-  .finBox span{display:block;font-size:36px;font-weight:900;color:#E4671F;line-height:1.15;}
-  .finBox em{font-style:normal;font-size:15px;color:#9A8470;letter-spacing:1px;}
+  /* 结算数据（面向普法成效展示） */
+  .finRow{display:flex;gap:12px;justify-content:center;margin:12px 0 14px;}
+  .finBox{flex:1;min-width:0;text-align:center;background:#FFF6EC;border:2px solid #F7DFBC;border-radius:20px;padding:13px 6px;}
+  .finBox.good{background:linear-gradient(180deg,#F0FFF6 0%,#E2FAEC 100%);border-color:#9BE2BA;}
+  .finBox span{display:block;font-size:34px;font-weight:900;color:#E4671F;line-height:1.15;white-space:nowrap;}
+  .finBox.good span{color:#159A5B;}
+  .finBox span small{font-size:17px;font-weight:800;margin-left:2px;opacity:.88;}
+  .finBox em{display:block;font-style:normal;font-size:14px;font-weight:700;color:#8D7560;letter-spacing:.5px;margin-top:4px;white-space:nowrap;}
+  .finBox.good em{color:#237E52;}
+  .finSummary{margin:0 0 20px;padding:10px 14px;border-radius:14px;background:#FFF9EE;border:1.5px dashed #F0CFA2;
+    font-size:16px;font-weight:700;color:#6E4B2A;line-height:1.45;text-align:left;}
+  .finSummary b{color:#D95816;font-weight:900;}
 
   /* 蓄力环（屏幕层，精准跟随 sx/sy） */
   #ring{position:absolute;width:168px;height:168px;margin-left:-84px;margin-top:-84px;z-index:28;
@@ -789,13 +796,14 @@
     <div class="charSlot"><img class="ovChar" id="finChar" alt="小青鼓掌"></div>
     <div class="cardMain">
       <h2>太棒啦，全部通关！</h2>
-      <div class="k" id="finBadge">🏅 城检安全小卫士 · 12 题全部完成</div>
+      <div class="k" id="finBadge">🏅 检察院安全小卫士 · 得分 0 · 最高 0 连击</div>
       <div class="finRow">
-        <div class="finBox"><span id="finScore">0</span><em>总得分</em></div>
-        <div class="finBox"><span id="finCombo">0</span><em>最高连击</em></div>
-        <div class="finBox"><span id="finRight">0</span><em>切对次数</em></div>
-        <div class="finBox"><span id="finAcc">—</span><em>判断正确率</em></div>
+        <div class="finBox"><span id="finKnowledge">12<small>条</small></span><em>掌握知识点</em></div>
+        <div class="finBox good"><span id="finGrowth">12<small>/12</small></span><em id="finGrowthLabel">一次全答对</em></div>
+        <div class="finBox"><span id="finAcc">100<small>%</small></span><em>普法判断率</em></div>
+        <div class="finBox"><span id="finTime">0<small>秒</small></span><em>有效学习</em></div>
       </div>
+      <div class="finSummary" id="finSummary">✨ 12 道社区安全场景全部通关，安全法律要点牢记心间！</div>
       <div class="btnRow">
         <button class="big" id="finAgain">再 玩 一 局</button>
         <button class="big ghost" id="finHome">回 首 页</button>
@@ -1253,6 +1261,7 @@ const stage = document.getElementById('stage');
 
 const S = {
   theme: null, cur: 0, cam: 0, camVis: 0, score: 0, combo: 0, bestCombo: 0, right: 0, wrong: 0,
+  wrongChoice: 0, curStepWrong: false, correctedCount: 0, correctedTopics: [], startAt: 0,
   phase: 'idle', charge: 0, t0: 0, sound: true,
   plats: [], pos: [], demo: false, playing: false, bgBase: 0,
   badBag: [], goodBag: [], camAnim: null, lastChargeFx: 0, lastTrailFx: 0,
@@ -2760,6 +2769,7 @@ function startRun(){
   const ft = document.getElementById('fallToast'); if (ft) ft.classList.remove('on');
   pickTheme();
   S.cur = 0; S.score = 0; S.combo = 0; S.bestCombo = 0; S.right = 0; S.wrong = 0;
+  S.wrongChoice = 0; S.curStepWrong = false; S.correctedCount = 0; S.correctedTopics = []; S.startAt = Date.now();
   S.plats = []; S.pos = []; S.bgBase = 0; lastGap1Tier = -1; gap1Streak = 0; lastGoodSide = -1; sameSideStreak = 0;
   S.pos[0] = CARROT_X0;
   world.querySelectorAll('.plat,.board').forEach(e => e.remove());
@@ -3021,6 +3031,11 @@ function land(idx, x1, err){
 
   /* 核心规则：落到写着「正确安全做法」的卡片上（!p.card.bad）即答对切开！ */
   if (p.card && !p.card.bad){
+    if (S.curStepWrong){
+      S.correctedCount++;
+      if (p.card.t && S.correctedTopics.indexOf(p.card.t) < 0) S.correctedTopics.push(p.card.t);
+      S.curStepWrong = false;
+    }
     S.cur = idx;
     S.right++;
     S.combo++;
@@ -3044,6 +3059,8 @@ function land(idx, x1, err){
     advance(idx);
   } else {
     S.wrong++;
+    S.wrongChoice++;
+    S.curStepWrong = true;
     sfxGentle();
     /* 选错掉落全过程先保持「睁眼 O 嘴惊讶(wow)」，摔落地面后再可爱地眨一下眼转委屈闭眼 O 嘴(oops) */
     setFace('wow', 0, false);
@@ -3274,15 +3291,42 @@ function finish(){
   sfxWin();
   VO.playAfterCurrent(['vo_finish', 'vo_finish_praise'], 150, 1600);
   setFace('happy', 3600, true);
-  const total = S.right + S.wrong;
-  const acc = total ? Math.round(S.right / total * 100) : 100;
-  document.getElementById('finScore').textContent = S.score;
-  document.getElementById('finCombo').textContent = S.bestCombo;
-  document.getElementById('finRight').textContent = S.right;
-  document.getElementById('finAcc').textContent = total ? acc + '%' : '—';
-  document.getElementById('finBadge').textContent = acc >= 90
-    ? '🏅 城检安全小卫士 · 12 题满分护航'
-    : (acc >= 75 ? '🌟 社区安全达人 · 火眼金睛' : '💛 12 题全部完成 · 安全知识都记住啦');
+  /* 普法判断率：剔除手滑踩空，纯粹反映安全知识认知准确率 */
+  const judgeTotal = S.right + S.wrongChoice;
+  const acc = judgeTotal ? Math.round(S.right / judgeTotal * 100) : 100;
+  /* 有效学习时长（秒） */
+  const sec = Math.max(1, Math.round((Date.now() - (S.startAt || Date.now())) / 1000));
+  const mm = Math.floor(sec / 60), ss = sec % 60;
+  const timeHtml = mm > 0
+    ? (mm + '<small>分</small>' + (ss < 10 ? '0' + ss : ss) + '<small>秒</small>')
+    : (ss + '<small>秒</small>');
+
+  document.getElementById('finKnowledge').innerHTML = S.right + '<small>条</small>';
+  if (S.correctedCount > 0){
+    document.getElementById('finGrowth').innerHTML = S.correctedCount + '<small>项</small>';
+    document.getElementById('finGrowthLabel').textContent = '由错转懂';
+  } else {
+    document.getElementById('finGrowth').innerHTML = S.right + '<small>/' + LEVEL + '</small>';
+    document.getElementById('finGrowthLabel').textContent = '一次全答对';
+  }
+  document.getElementById('finAcc').innerHTML = acc + '<small>%</small>';
+  document.getElementById('finTime').innerHTML = timeHtml;
+
+  const titleRole = S.correctedCount === 0
+    ? '🏅 检察院安全小卫士'
+    : (S.correctedCount <= 2 ? '🌟 社区安全达人' : '💛 普法进步之星');
+  document.getElementById('finBadge').textContent =
+    titleRole + ' · 总分 ' + S.score + ' · 最高 ' + S.bestCombo + ' 连击';
+
+  const sumEl = document.getElementById('finSummary');
+  if (S.correctedCount > 0){
+    const sample = S.correctedTopics.slice(0, 2).map(t => '「' + t + '」').join('、');
+    const tail = S.correctedTopics.length > 2 ? '等 <b>' + S.correctedCount + ' 个</b>易错盲区' : '（共 <b>' + S.correctedCount + ' 项</b>）';
+    sumEl.innerHTML = '💡 本局成功纠偏攻克 ' + sample + tail + '，实现从“不太懂”到“全掌握”！';
+  } else {
+    sumEl.innerHTML = '✨ 本局 <b>' + LEVEL + ' 道</b>安全情景零误判一次过关，普法安全意识满分！';
+  }
+
   document.getElementById('ovFinish').classList.add('on');
   startFinishCelebration();
 }
