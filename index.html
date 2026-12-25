@@ -625,8 +625,7 @@
   body.force-land .ic::after{inset:-16px -8px;}
   body.force-land .ic svg{width:36px;height:36px;stroke-width:2.5;}
   body.force-land .foot{font-size:36px;bottom:10px;}
-  #btnFs{display:none;}
-  #btnFs.avail{display:flex;}
+  #btnFs{display:flex;}
 </style>
 </head>
 <body>
@@ -3863,14 +3862,21 @@ document.getElementById('panelCopy').onclick = function(){
   }
 };
 
-/* ⛶ 一键全屏体验（桌面端 & 安卓浏览器自动显示；不支持全屏 API 的 iOS 微信自动隐藏不占位） */
+/* ⛶ 一键全屏体验（全端显示：支持全屏 API 时一键真全屏；若 iOS 微信等系统拦截则轻提示反馈） */
 const btnFs = document.getElementById('btnFs');
 const fsIcon = document.getElementById('fsIcon');
-const canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
-if (btnFs && canFs){
-  btnFs.classList.add('avail');
+let fsToastTm = 0;
+function showFsToast(msg){
+  const el = document.getElementById('fallToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(fsToastTm);
+  fsToastTm = setTimeout(() => el.classList.remove('on'), 2800);
+}
+if (btnFs){
   const syncFsIcon = () => {
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
     btnFs.title = isFs ? '退出全屏' : '全屏体验';
     if (fsIcon){
       fsIcon.innerHTML = isFs
@@ -3881,16 +3887,24 @@ if (btnFs && canFs){
   };
   btnFs.onclick = function(e){
     e.stopPropagation();
-    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const docEl = document.documentElement;
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
     try {
       if (!isFs){
-        const req = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
-        if (req) req.call(document.documentElement);
+        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
+        if (req){
+          const p = req.call(docEl);
+          if (p && p.catch) p.catch(() => showFsToast('当前浏览器限制了网页全屏哦'));
+        } else {
+          showFsToast('当前手机浏览器暂不支持网页全屏哦');
+        }
       } else {
-        const ex = document.exitFullscreen || document.webkitExitFullscreen;
+        const ex = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
         if (ex) ex.call(document);
       }
-    } catch(err){}
+    } catch(err){
+      showFsToast('当前手机浏览器暂不支持网页全屏哦');
+    }
   };
   document.addEventListener('fullscreenchange', syncFsIcon);
   document.addEventListener('webkitfullscreenchange', syncFsIcon);
