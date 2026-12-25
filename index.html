@@ -3217,6 +3217,17 @@ const PRAISE_STREAK = [
   { text: '🏆 安全小达人！', vo: 'vo_praise_master' },
   { text: '🌟 超级厉害！',   vo: 'vo_praise_super' }
 ];
+const PRAISE_MEGA = [
+  { text: '无敌啦！',        vo: 'vo_praise_unstoppable', icon: '🏆 ' },
+  { text: '🔥 火眼金睛！',   vo: 'vo_praise_eagle',       icon: '' },
+  { text: '🏆 安全小达人！', vo: 'vo_praise_master',      icon: '' },
+  { text: '🌟 超级厉害！',   vo: 'vo_praise_super',       icon: '' }
+];
+let lastPraiseVo = '';
+function pickNoRepeat(list, excludeVo){
+  const pool = list.filter(it => it.vo !== excludeVo);
+  return pick(pool.length ? pool : list);
+}
 let joyBannerT = 0;
 function triggerJoyFeedback(wx, gain, combo, isPerfect, card){
   /* 1. 萝卜开心庆功大跳 */
@@ -3238,28 +3249,32 @@ function triggerJoyFeedback(wx, gain, combo, isPerfect, card){
     ], { duration: 600, delay: delay, easing: 'ease-out' }).onfinish = () => halo.remove();
   });
 
-  /* 3. 天空专属区大号 Q 弹鼓励语（与小青语音 100% 同步） + 得分飘字 */
+  /* 3. 天空专属区大号 Q 弹鼓励语（与小青语音 100% 同步，且保证相邻两次绝不重复） + 得分飘字 */
   let praise = '';
   let voKey = 'vo_right_normal';
   let mega = false;
-  if (isPerfect){
+  if (isPerfect && lastPraiseVo !== 'vo_praise_bullseye'){
     praise = '✨ 正中靶心！太棒啦！';
     voKey = 'vo_praise_bullseye';
     mega = true;
   } else if (combo >= 5){
-    praise = '🏆 连击 x' + combo + ' 无敌啦！';
-    voKey = 'vo_praise_unstoppable';
+    const item = (combo === 5 && lastPraiseVo !== 'vo_praise_unstoppable')
+      ? PRAISE_MEGA[0]
+      : pickNoRepeat(PRAISE_MEGA, lastPraiseVo);
+    praise = (item.icon || '') + '连击 x' + combo + ' ' + item.text;
+    voKey = item.vo;
     mega = true;
-  } else if (combo >= 3){
-    const item = pick(PRAISE_STREAK);
-    praise = '连击 x' + combo + ' ' + item.text;
+  } else if (combo >= 3 || isPerfect){
+    const item = pickNoRepeat(PRAISE_STREAK, lastPraiseVo);
+    praise = combo >= 3 ? ('连击 x' + combo + ' ' + item.text) : ('✨ ' + item.text);
     voKey = item.vo;
     mega = true;
   } else {
-    const item = pick(PRAISE_NORMAL);
+    const item = pickNoRepeat(PRAISE_NORMAL, lastPraiseVo);
     praise = item.text;
     voKey = item.vo;
   }
+  lastPraiseVo = voKey;
   fx.querySelectorAll('.praisePop').forEach(e => e.remove());
   const pop = document.createElement('div');
   pop.className = 'praisePop' + (mega ? ' mega' : '');
