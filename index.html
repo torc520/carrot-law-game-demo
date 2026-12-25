@@ -2510,7 +2510,8 @@ function renderCam(cx){
   const z = FEEL.zoom;
   world.style.transform = 'translate(' + (-cx * z) + 'px,0) scale(' + z + ')';
   bg.style.backgroundSize = 'auto ' + (z * 100).toFixed(1) + '%';
-  bg.style.backgroundPosition = (-((cx + S.bgBase) * 0.62 * z)) + 'px bottom';
+  /* 背景石板路与积木平台 1:1 完全同步移动，消除积木在路面上的滑步错位感 */
+  bg.style.backgroundPosition = (-((cx + S.bgBase) * 1.0 * z)) + 'px bottom';
 }
 function cancelCamAnim(){
   if (S.camAnim){ cancelAnimationFrame(S.camAnim); S.camAnim = null; }
