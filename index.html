@@ -1206,8 +1206,8 @@ const DEF_FEEL = {
   airSpeed: 0.86,     // 滞空时长倍率（越小越干脆利落）
   chargeMs: 1050,     // 蓄力满格时长(ms)
   platSquash: 0.31,   // 平台蓄力压扁深度（饱满弹韧，同时仍保留萝卜更软的层次感）
-  carrotSquash: 0.44, // 萝卜自身蓄力压扁深度（更软糯 Q 弹，一按即先压扁）
-  carrotSoftExp: 0.58,// 萝卜压缩软度曲线（<1 快启更软，轻按立刻压扁鼓胖）
+  carrotSquash: 0.39, // 萝卜自身蓄力压扁深度（Q 弹有韧性，比平台更软但不过度软塌）
+  carrotSoftExp: 0.68,// 萝卜压缩软度曲线（<1 快启更软，略收紧更有弹韧感）
   platSoftExp: 0.98,  // 平台压缩硬度曲线（顺滑跟压，比萝卜略稳更有支撑感）
   landBounce: 1.15,   // 落地果冻回弹力度
   zoom: 1.24,         // 镜头拉近倍率
@@ -1222,12 +1222,12 @@ try {
     /* 无损兼容旧版 squashAmt：保留用户已调好的其他手感，同时升级至软萝卜+稳平台物理曲线 */
     if (saved.platSquash == null && saved.squashAmt != null) FEEL.platSquash = saved.squashAmt;
     delete FEEL.squashAmt;
-    if (!saved._softV53){
+    if (!saved._softV55){
       FEEL.platSquash = DEF_FEEL.platSquash;
       FEEL.carrotSquash = DEF_FEEL.carrotSquash;
       FEEL.carrotSoftExp = DEF_FEEL.carrotSoftExp;
       FEEL.platSoftExp = DEF_FEEL.platSoftExp;
-      FEEL._softV53 = 1;
+      FEEL._softV55 = 1;
     }
     localStorage.setItem('carrotFeelV2', JSON.stringify(FEEL));
   }
@@ -1235,7 +1235,7 @@ try {
 function saveFeel(){ try { localStorage.setItem('carrotFeelV2', JSON.stringify(FEEL)); } catch (e) {} }
 /* 物理软硬非线性压缩曲线：萝卜更软（快启先压扁）、积木更扎实（缓启后下沉） */
 function platSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.platSoftExp || 0.98); }
-function carrotSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.carrotSoftExp || 0.58); }
+function carrotSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.carrotSoftExp || 0.68); }
 function platSquashK(t){ return 1 - FEEL.platSquash * platSquashT(t); }
 
 function playX0(){ return Math.round(FEEL.anchorX / FEEL.zoom); }
@@ -2817,8 +2817,8 @@ function chargeFrame(){
   const cy = carrotY(k);
   const jitter = t > 0.72 ? Math.sin(now * 0.09) * (t - 0.72) * 5.0 : 0;
   setCarrot((p ? p.x : CARROT_X0) + jitter, cy, 0);
-  /* 萝卜比平台更软：快启曲线让萝卜一按就迅速软糯压扁、横向鼓胖，随后才把积木压下去 */
-  cwrap.style.transform = 'scale(' + (1 + csq * 0.78 * tc) + ',' + (1 - csq * tc) + ')';
+  /* 萝卜比平台更软：快启曲线让萝卜一按就Q弹压扁、适度鼓胖，随后带动积木下压 */
+  cwrap.style.transform = 'scale(' + (1 + csq * 0.72 * tc) + ',' + (1 - csq * tc) + ')';
   /* 蓄力超过 40% 自动眯眼憋大招，可爱又有力感 */
   if (t > 0.40) setFace('blink', 0, false);
   if (p){
