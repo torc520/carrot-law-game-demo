@@ -591,6 +591,22 @@
   #btnRotSound:active{transform:scale(.90);}
   #btnRotSound svg{width:24px;height:24px;fill:none;stroke:#8B6A4A;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
   #btnRotSound svg .fl{fill:#8B6A4A;stroke:none;}
+  /* 🔊 开始界面右下角独立声音开关（避开底部版权栏，桌面/手机一触即达） */
+  #btnStartSound{position:absolute;right:44px;bottom:92px;z-index:62;pointer-events:auto;
+    width:82px;height:82px;border-radius:50%;border:4px solid rgba(255,255,255,.95);
+    background:rgba(255,255,255,.94);color:#6B4A2A;
+    box-shadow:0 10px 26px rgba(90,50,10,.20),0 4px 0 rgba(215,175,130,.55);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    touch-action:manipulation;transition:transform .12s,opacity .18s;}
+  #btnStartSound::after{content:'';position:absolute;inset:-14px;border-radius:50%;}
+  #btnStartSound:hover{transform:translateY(-2px) scale(1.04);}
+  #btnStartSound:active{transform:scale(.92);}
+  #btnStartSound svg{width:38px;height:38px;fill:none;stroke:#6B4A2A;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+  #btnStartSound svg .fl{fill:#6B4A2A;stroke:none;}
+  @media (pointer:coarse){
+    #btnStartSound{width:92px;height:92px;right:40px;bottom:96px;}
+    #btnStartSound svg{width:42px;height:42px;}
+  }
   #rotate .rotStage{position:relative;z-index:2;max-width:344px;width:100%;margin-top:78px;}
   #rotate .rotPeek{position:absolute;left:50%;margin-left:-68px;top:-138px;width:136px;height:152px;z-index:1;pointer-events:none;
     transform-origin:50% 95%;animation:carrotPeekBob 2.6s ease-in-out infinite;}
@@ -754,6 +770,9 @@
       <img class="titleLogo" id="titleLogo" alt="可爱萝卜切 · 检察院普法小游戏 · 12题欢乐闯关">
       <button id="playBtn" aria-label="开始"></button>
     </div>
+    <button id="btnStartSound" type="button" title="音效开关" aria-label="音效开关">
+      <svg viewBox="0 0 24 24"><path class="fl" d="M11 5L6 9H3v6h3l5 4V5z"/><path id="startWave" d="M15.5 8.5a5 5 0 010 7M18.2 6a8.5 8.5 0 010 12"/></svg>
+    </button>
   </div>
   <div class="foot">本 Demo 为提案演示作品，著作权归创作者所有　·　未签订授权合同前不得复制、部署或商用　·　<span id="openAbout" style="text-decoration:underline;pointer-events:auto;cursor:pointer">版权声明</span></div>
 
@@ -1352,6 +1371,10 @@ function syncMasterVol(){
   const btnRot = document.getElementById('btnRotSound');
   if (rotWave) rotWave.style.opacity = muted ? .2 : 1;
   if (btnRot) btnRot.style.opacity = muted ? .55 : 1;
+  const startWave = document.getElementById('startWave');
+  const btnStartSnd = document.getElementById('btnStartSound');
+  if (startWave) startWave.style.opacity = muted ? .2 : 1;
+  if (btnStartSnd) btnStartSnd.style.opacity = muted ? .55 : 1;
 }
 function isRotateVisible(){
   const rot = document.getElementById('rotate');
@@ -1822,14 +1845,14 @@ function sfxWin(){
 const BGM = (function(){
   const BPM = 108;
   const STEP_SEC = 60 / BPM / 2; // 八分音符步长 ≈ 0.2778s
-  const TOTAL_STEPS = 64;        // 8 小节完整循环（约 17.8 秒，带 A/B 段变化）
+  const TOTAL_STEPS = 256;       // 32 小节完整变奏组曲（A → B → A' → C，约 71 秒一轮，耐听不腻）
   const N = {
     C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
     C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
-    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, C6:1046.50
+    C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00, B5:987.77, C6:1046.50
   };
-  /* 欢快治愈的童趣马林巴主旋律（64 步，0 为休止） */
-  const MEL = [
+  /* A 段（100% 原汁原味保留原版经典欢快马林巴主旋律，64 步） */
+  const MEL_A = [
     /* Bar 1 (C) */  N.E5, 0, N.G5, N.E5, N.C5, 0, N.D5, N.E5,
     /* Bar 2 (G) */  N.D5, 0, N.G4, 0,    N.B4, N.D5, N.G5, 0,
     /* Bar 3 (Am) */ N.E5, 0, N.C5, N.A4, N.C5, 0, N.E5, N.D5,
@@ -1839,14 +1862,61 @@ const BGM = (function(){
     /* Bar 7 (Dm) */ N.D5, 0, N.F5, N.E5, N.D5, 0, N.C5, N.D5,
     /* Bar 8 (G) */  N.E5, 0, N.D5, 0,    N.C5, 0, 0, 0
   ];
-  /* 8 小节温暖和弦进行：C - G - Am - Em - F - C - Dm7 - G */
-  const CHORDS = [
+  /* B 段（温暖舒缓副歌桥段：留白多、让耳朵轻松呼吸，64 步） */
+  const MEL_B = [
+    /* Bar 9 (F) */  N.A5, 0, 0, N.G5,    N.F5, 0, N.E5, 0,
+    /* Bar 10 (G) */ N.G5, 0, 0, N.E5,    N.D5, 0, 0, 0,
+    /* Bar 11 (Em)*/ N.E5, 0, N.G5, 0,    N.B5, 0, N.G5, 0,
+    /* Bar 12 (Am)*/ N.A5, 0, 0, N.E5,    N.C5, 0, 0, 0,
+    /* Bar 13 (Dm)*/ N.F5, 0, N.E5, N.D5, N.A4, 0, N.D5, 0,
+    /* Bar 14 (G) */ N.E5, 0, N.D5, 0,    N.B4, 0, N.D5, 0,
+    /* Bar 15 (C) */ N.C5, 0, N.E5, N.G5, N.C6, 0, 0, 0,
+    /* Bar 16 (G) */ N.G5, 0, 0, N.E5,    N.D5, 0, 0, 0
+  ];
+  /* A' 段（原版主旋律轻快俏皮装饰变奏，熟悉又耳目一新，64 步） */
+  const MEL_A2 = [
+    /* Bar 17 (C) */  N.E5, 0, N.G5, N.E5, N.C5, N.D5, N.E5, N.G5,
+    /* Bar 18 (G) */  N.D5, 0, N.G4, 0,    N.B4, N.D5, N.G5, N.A5,
+    /* Bar 19 (Am) */ N.E5, 0, N.C5, N.A4, N.C5, 0, N.E5, N.G5,
+    /* Bar 20 (Em) */ N.B4, 0, N.G4, 0,    N.E5, N.D5, N.B4, 0,
+    /* Bar 21 (F) */  N.C5, 0, N.A4, N.C5, N.F5, 0, N.A5, N.G5,
+    /* Bar 22 (C) */  N.E5, 0, N.C5, 0,    N.G5, N.E5, N.C5, 0,
+    /* Bar 23 (Dm) */ N.D5, 0, N.F5, N.E5, N.D5, 0, N.E5, N.F5,
+    /* Bar 24 (G) */  N.G5, 0, N.E5, 0,    N.D5, 0, 0, 0
+  ];
+  /* C 段（阳光漫步小间奏：轻柔风笛/木琴质感，最后自然回到原版 A 段，64 步） */
+  const MEL_C = [
+    /* Bar 25 (F) */  N.C5, 0, N.F5, 0,    N.A5, 0, N.G5, 0,
+    /* Bar 26 (C) */  N.E5, 0, N.G5, 0,    N.C5, 0, 0, 0,
+    /* Bar 27 (Dm) */ N.D5, 0, N.F5, 0,    N.A5, 0, N.F5, 0,
+    /* Bar 28 (Am) */ N.E5, 0, 0, N.C5,    N.A4, 0, 0, 0,
+    /* Bar 29 (F) */  N.F5, 0, 0, N.G5,    N.A5, 0, N.C6, 0,
+    /* Bar 30 (C) */  N.G5, 0, N.E5, 0,    N.C5, 0, N.E5, 0,
+    /* Bar 31 (Dm) */ N.D5, 0, 0, N.C5,    N.D5, 0, N.F5, 0,
+    /* Bar 32 (G) */  N.G5, 0, 0, 0,       N.D5, 0, 0, 0
+  ];
+  const MEL = MEL_A.concat(MEL_B, MEL_A2, MEL_C);
+
+  const CHORDS_A = [
     [N.C4, N.E4, N.G4], [N.G3, N.B3, N.D4], [N.A3, N.C4, N.E4], [N.E3, N.G3, N.B3],
     [N.F3, N.A3, N.C4], [N.C4, N.E4, N.G4], [N.D3, N.F3, N.A3], [N.G3, N.B3, N.D4]
   ];
-  const BASS = [N.C3, N.G3, N.A3, N.E3, N.F3, N.C3, N.D3, N.G3];
+  const CHORDS_B = [
+    [N.F3, N.A3, N.C4], [N.G3, N.B3, N.D4], [N.E3, N.G3, N.B3], [N.A3, N.C4, N.E4],
+    [N.D3, N.F3, N.A3], [N.G3, N.B3, N.D4], [N.C4, N.E4, N.G4], [N.G3, N.B3, N.D4]
+  ];
+  const CHORDS_C = [
+    [N.F3, N.A3, N.C4], [N.C4, N.E4, N.G4], [N.D3, N.F3, N.A3], [N.A3, N.C4, N.E4],
+    [N.F3, N.A3, N.C4], [N.C4, N.E4, N.G4], [N.D3, N.F3, N.A3], [N.G3, N.B3, N.D4]
+  ];
+  const CHORDS = CHORDS_A.concat(CHORDS_B, CHORDS_A, CHORDS_C);
 
-  let master = null, timer = 0, running = false, step = 0, nextTime = 0, ducked = false;
+  const BASS_A = [N.C3, N.G3, N.A3, N.E3, N.F3, N.C3, N.D3, N.G3];
+  const BASS_B = [N.F3, N.G3, N.E3, N.A3, N.D3, N.G3, N.C3, N.G3];
+  const BASS_C = [N.F3, N.C3, N.D3, N.A3, N.F3, N.C3, N.D3, N.G3];
+  const BASS = BASS_A.concat(BASS_B, BASS_A, BASS_C);
+
+  let master = null, timer = 0, running = false, step = 0, cycle = 0, nextTime = 0, ducked = false;
   let noiseBuf = null;
 
   function ensureMaster(){
@@ -1878,7 +1948,7 @@ const BGM = (function(){
     master.gain.cancelScheduledValues(t);
     master.gain.setTargetAtTime(targetGain(), t, fadeSec || 0.16);
   }
-  /* 马林巴主音色：清脆圆润、像积木敲击的木质暖感 */
+  /* 音色 1：原版马林巴（清脆圆润、积木木质暖感） */
   function playMarimba(c, freq, t, vol){
     const o = c.createOscillator(), o2 = c.createOscillator();
     const g = c.createGain(), g2 = c.createGain();
@@ -1894,6 +1964,34 @@ const BGM = (function(){
     o2.connect(g2); g2.connect(master);
     o.start(t); o.stop(t + 0.38);
     o2.start(t); o2.stop(t + 0.18);
+  }
+  /* 音色 2：温柔八音盒/钢片琴（用于 B 段与高音点缀，空灵治愈） */
+  function playCelesta(c, freq, t, vol){
+    const o = c.createOscillator(), o2 = c.createOscillator();
+    const g = c.createGain(), g2 = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(freq, t);
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 3, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.56);
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(vol * 0.09, t + 0.006);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    o.connect(g); g.connect(master);
+    o2.connect(g2); g2.connect(master);
+    o.start(t); o.stop(t + 0.60);
+    o2.start(t); o2.stop(t + 0.20);
+  }
+  /* 音色 3：柔和暖笛（用于 C 段漫步，丝滑柔和不刺耳） */
+  function playFlute(c, freq, t, vol){
+    const o = c.createOscillator(), flt = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+    flt.type = 'lowpass'; flt.frequency.setValueAtTime(1600, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.045);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+    o.connect(flt); flt.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.50);
   }
   /* 尤克里里轻柔拨弦伴奏 */
   function playPluck(c, freqs, t, vol){
@@ -1935,11 +2033,34 @@ const BGM = (function(){
   function scheduleStep(c, s, t){
     const bar = Math.floor(s / 8);
     const beat = s % 8;
+    const sec = Math.floor(s / 64); // 0=A原版, 1=B舒缓桥段, 2=A'灵动变奏, 3=C阳光漫步
     const m = MEL[s];
-    if (m) playMarimba(c, m, t, 0.26);
-    if (beat === 0 || beat === 4) playBass(c, BASS[bar], t, beat === 0 ? 0.22 : 0.14);
-    if (beat === 2 || beat === 6) playPluck(c, CHORDS[bar], t, 0.095);
-    if (beat % 2 === 1) playShaker(c, t, beat === 3 || beat === 7);
+    if (m){
+      if (sec === 0){
+        /* 原版 A 段：偶数轮原汁原味马林巴，奇数轮叠加一缕温柔八音盒泛音 */
+        playMarimba(c, m, t, 0.25);
+        if (cycle % 2 === 1 && beat === 0) playCelesta(c, m * 2, t, 0.065);
+      } else if (sec === 1){
+        /* B 段：空灵八音盒为主，耳朵彻底放松 */
+        playCelesta(c, m, t, 0.21);
+      } else if (sec === 2){
+        /* A' 段：马林巴 + 偶发清脆八音盒小星星点缀 */
+        playMarimba(c, m, t, 0.24);
+        if (beat === 4) playCelesta(c, m, t + 0.01, 0.09);
+      } else {
+        /* C 段：柔和暖笛轻快漫步 */
+        playFlute(c, m, t, 0.20);
+      }
+    }
+    if (sec === 1){
+      /* B 段低音与伴奏更舒缓留白 */
+      if (beat === 0) playBass(c, BASS[bar], t, 0.19);
+      if (beat === 4) playPluck(c, CHORDS[bar], t, 0.075);
+    } else {
+      if (beat === 0 || beat === 4) playBass(c, BASS[bar], t, beat === 0 ? 0.22 : 0.14);
+      if (beat === 2 || beat === 6) playPluck(c, CHORDS[bar], t, sec === 3 ? 0.08 : 0.095);
+      if (beat % 2 === 1 && (sec !== 3 || beat === 3 || beat === 7)) playShaker(c, t, beat === 3 || beat === 7);
+    }
   }
   function tick(){
     if (!running || !ac || ac.state !== 'running') return;
@@ -1949,6 +2070,7 @@ const BGM = (function(){
       scheduleStep(ac, step, nextTime);
       nextTime += STEP_SEC;
       step = (step + 1) % TOTAL_STEPS;
+      if (step === 0) cycle++;
     }
   }
   return {
@@ -3944,6 +4066,10 @@ document.getElementById('btnSound').onclick = toggleSound;
 const btnRotSound = document.getElementById('btnRotSound');
 if (btnRotSound){
   btnRotSound.onclick = function(e){ e.stopPropagation(); toggleSound(); };
+}
+const btnStartSound = document.getElementById('btnStartSound');
+if (btnStartSound){
+  btnStartSound.onclick = function(e){ e.stopPropagation(); toggleSound(); };
 }
 const rotBgEl = document.getElementById('rotBg');
 if (rotBgEl && A.brick_bg){
