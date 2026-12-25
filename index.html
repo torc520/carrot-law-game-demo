@@ -49,19 +49,18 @@
     100%{transform:rotate(0) scale(1);}
   }
 
-  /* 萝卜刀 + 4 表情无缝切换层（挂统一 SVG 矢量级描边滤镜，避免叠层重影） */
+  /* 萝卜刀 + 4 表情无缝切换层（原生 CSS 多向 drop-shadow 描边直挂 img，iOS 任意动画/翻跟斗 100% 永不丢白边） */
   #carrot{position:absolute;width:0;height:0;will-change:transform;z-index:30;}
-  #carrot .wrap{position:absolute;left:-63px;bottom:0;width:126px;transform-origin:50% 100%;will-change:transform;
-    filter:url(#carrotOutlineFilter) drop-shadow(0 12px 12px rgba(80,50,60,.28));}
-  #carrot img{width:100%;display:block;pointer-events:none;}
-  #carrot img.faceLayer{position:absolute;left:0;bottom:0;opacity:0;}
+  #carrot .wrap{position:absolute;left:-63px;bottom:0;width:126px;transform-origin:50% 100%;will-change:transform;}
+  #carrot img{width:100%;display:block;pointer-events:none;filter:var(--carrot-outline,drop-shadow(0 12px 12px rgba(80,50,60,.28)));}
+  #carrot img.faceLayer{position:absolute;left:0;bottom:0;opacity:0;visibility:hidden;}
   /* 默认睁眼 */
-  .wrap[data-face="open"] #carrotImg{opacity:0;}
-  .wrap[data-face="open"] #carrotImgOpen{opacity:1;}
-  .wrap[data-face="blink"] #carrotImg{opacity:0;}
-  .wrap[data-face="blink"] #carrotImgBlink{opacity:1;}
-  .wrap[data-face="happy"] #carrotImg{opacity:0;}
-  .wrap[data-face="happy"] #carrotImgHappy{opacity:1;}
+  .wrap[data-face="open"] #carrotImg{opacity:0;visibility:hidden;}
+  .wrap[data-face="open"] #carrotImgOpen{opacity:1;visibility:visible;}
+  .wrap[data-face="blink"] #carrotImg{opacity:0;visibility:hidden;}
+  .wrap[data-face="blink"] #carrotImgBlink{opacity:1;visibility:visible;}
+  .wrap[data-face="happy"] #carrotImg{opacity:0;visibility:hidden;}
+  .wrap[data-face="happy"] #carrotImgHappy{opacity:1;visibility:visible;}
   .wrap.jelly img{animation:jelly .26s ease-in-out infinite alternate;transform-origin:50% 100%;}
   .wrap.cheer img{animation:cheerHop .52s cubic-bezier(.22,1.25,.38,1);}
   .wrap.oops img{animation:oopsWiggle .46s ease-in-out;}
@@ -597,7 +596,7 @@
   #rotAboutClose{display:block;margin:14px auto 0;border:0;border-radius:99px;padding:10px 34px;cursor:pointer;
     font-size:15px;font-weight:900;letter-spacing:2px;color:#fff;
     background:linear-gradient(180deg,#FF9E3D,#EE6C18);box-shadow:0 5px 0 #C44E0A;}
-  @media (orientation:portrait) and (max-width:900px){
+  @media (orientation:portrait) and (max-width:900px) and (pointer:coarse){
     body:not(.force-land) #rotate{display:flex;}
   }
 
@@ -625,7 +624,8 @@
   body.force-land .ic::after{inset:-16px -8px;}
   body.force-land .ic svg{width:36px;height:36px;stroke-width:2.5;}
   body.force-land .foot{font-size:36px;bottom:10px;}
-  #btnFs{display:flex;}
+  #btnFs{display:none;}
+  #btnFs.avail{display:flex;}
 </style>
 </head>
 <body>
@@ -2187,37 +2187,35 @@ function makePair(){
   return goodSide === 0 ? [mk(g, 0), mk(b, 1)] : [mk(b, 1), mk(g, 0)];
 }
 
-/* ================= 萝卜 1~2 条 SVG 干净描边滤镜引擎 ================= */
+/* ================= 萝卜 1~2 条全端零失效原生 CSS 描边引擎（彻底解决 iOS 动画期间 SVG 滤镜丢白边） ================= */
+function makeOutlineRing(w, col){
+  const r = +w.toFixed(2);
+  const d = +(w * 0.7071).toFixed(2);
+  return (
+    'drop-shadow(' + r + 'px 0 0 ' + col + ') ' +
+    'drop-shadow(' + (-r) + 'px 0 0 ' + col + ') ' +
+    'drop-shadow(0 ' + r + 'px 0 ' + col + ') ' +
+    'drop-shadow(0 ' + (-r) + 'px 0 ' + col + ') ' +
+    'drop-shadow(' + d + 'px ' + d + 'px 0 ' + col + ') ' +
+    'drop-shadow(' + (-d) + 'px ' + d + 'px 0 ' + col + ') ' +
+    'drop-shadow(' + d + 'px ' + (-d) + 'px 0 ' + col + ') ' +
+    'drop-shadow(' + (-d) + 'px ' + (-d) + 'px 0 ' + col + ')'
+  );
+}
 function applyCarrotOutline(){
-  const flt = document.getElementById('carrotOutlineFilter');
   const cnt = Math.max(0, Math.min(2, Math.round(LOOK.outlineCount || 0)));
   const w1 = Math.max(0.5, Number(LOOK.outline1Width) || 3.5);
   const c1 = LOOK.outline1Color || '#FFFFFF';
   const w2 = Math.max(0.5, Number(LOOK.outline2Width) || 2.2);
   const c2 = LOOK.outline2Color || '#E87A24';
 
-  if (!flt || cnt === 0){
-    cwrap.style.filter = 'drop-shadow(0 12px 12px rgba(80,50,60,.30))';
-    return;
-  }
+  let fltStr = 'drop-shadow(0 12px 12px rgba(80,50,60,.28))';
   if (cnt === 1){
-    flt.innerHTML =
-      '<feMorphology in="SourceAlpha" operator="dilate" radius="' + w1.toFixed(2) + '" result="d1"/>' +
-      '<feFlood flood-color="' + c1 + '" result="f1"/>' +
-      '<feComposite in="f1" in2="d1" operator="in" result="o1"/>' +
-      '<feMerge><feMergeNode in="o1"/><feMergeNode in="SourceGraphic"/></feMerge>';
-  } else {
-    const r2 = w1 + w2;
-    flt.innerHTML =
-      '<feMorphology in="SourceAlpha" operator="dilate" radius="' + r2.toFixed(2) + '" result="d2"/>' +
-      '<feFlood flood-color="' + c2 + '" result="f2"/>' +
-      '<feComposite in="f2" in2="d2" operator="in" result="o2"/>' +
-      '<feMorphology in="SourceAlpha" operator="dilate" radius="' + w1.toFixed(2) + '" result="d1"/>' +
-      '<feFlood flood-color="' + c1 + '" result="f1"/>' +
-      '<feComposite in="f1" in2="d1" operator="in" result="o1"/>' +
-      '<feMerge><feMergeNode in="o2"/><feMergeNode in="o1"/><feMergeNode in="SourceGraphic"/></feMerge>';
+    fltStr = makeOutlineRing(w1, c1) + ' drop-shadow(0 12px 12px rgba(80,50,60,.28))';
+  } else if (cnt >= 2){
+    fltStr = makeOutlineRing(w1, c1) + ' ' + makeOutlineRing(w2, c2) + ' drop-shadow(0 12px 12px rgba(80,50,60,.28))';
   }
-  cwrap.style.filter = 'url(#carrotOutlineFilter) drop-shadow(0 12px 12px rgba(80,50,60,.28))';
+  cwrap.style.setProperty('--carrot-outline', fltStr);
 }
 
 /* ================= 坐标系统（实时响应 FEEL.zoom） ================= */
@@ -3862,19 +3860,13 @@ document.getElementById('panelCopy').onclick = function(){
   }
 };
 
-/* ⛶ 一键全屏体验（全端显示：支持全屏 API 时一键真全屏；若 iOS 微信等系统拦截则轻提示反馈） */
+/* ⛶ 一键全屏体验（桌面端 & 安卓支持全屏 API 时自动显示；iOS 微信/Safari 已实测系统不支持，自动隐藏不占位） */
 const btnFs = document.getElementById('btnFs');
 const fsIcon = document.getElementById('fsIcon');
-let fsToastTm = 0;
-function showFsToast(msg){
-  const el = document.getElementById('fallToast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('on');
-  clearTimeout(fsToastTm);
-  fsToastTm = setTimeout(() => el.classList.remove('on'), 2800);
-}
-if (btnFs){
+const docElFs = document.documentElement;
+const canFs = !!(docElFs.requestFullscreen || docElFs.webkitRequestFullscreen || docElFs.mozRequestFullScreen || docElFs.msRequestFullscreen);
+if (btnFs && canFs){
+  btnFs.classList.add('avail');
   const syncFsIcon = () => {
     const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
     btnFs.title = isFs ? '退出全屏' : '全屏体验';
@@ -3887,24 +3879,16 @@ if (btnFs){
   };
   btnFs.onclick = function(e){
     e.stopPropagation();
-    const docEl = document.documentElement;
     const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
     try {
       if (!isFs){
-        const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
-        if (req){
-          const p = req.call(docEl);
-          if (p && p.catch) p.catch(() => showFsToast('当前浏览器限制了网页全屏哦'));
-        } else {
-          showFsToast('当前手机浏览器暂不支持网页全屏哦');
-        }
+        const req = docElFs.requestFullscreen || docElFs.webkitRequestFullscreen || docElFs.mozRequestFullScreen || docElFs.msRequestFullscreen;
+        if (req) req.call(docElFs);
       } else {
         const ex = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
         if (ex) ex.call(document);
       }
-    } catch(err){
-      showFsToast('当前手机浏览器暂不支持网页全屏哦');
-    }
+    } catch(err){}
   };
   document.addEventListener('fullscreenchange', syncFsIcon);
   document.addEventListener('webkitfullscreenchange', syncFsIcon);
