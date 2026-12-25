@@ -2878,7 +2878,7 @@ function jump(t, dir){
   });
 
   sfxJump(ratio);
-  setFace(ratio > 0.58 ? 'wow' : 'open', 0, false);
+  setFace('blink', 0, false);
   cwrap.style.transform = 'scale(.86,1.18)';
   if (!S.demo){
     airWave(x0, BASE_Y - 12, 0.75, 1);
