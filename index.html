@@ -1205,10 +1205,10 @@ const DEF_FEEL = {
   arcHeight: 235,     // 跳跃最高弧度
   airSpeed: 0.86,     // 滞空时长倍率（越小越干脆利落）
   chargeMs: 1050,     // 蓄力满格时长(ms)
-  platSquash: 0.20,   // 平台蓄力压扁深度（更扎实稳重，缓启压下）
+  platSquash: 0.26,   // 平台蓄力压扁深度（有弹性且保持比萝卜更有支撑感）
   carrotSquash: 0.44, // 萝卜自身蓄力压扁深度（更软糯 Q 弹，一按即先压扁）
   carrotSoftExp: 0.58,// 萝卜压缩软度曲线（<1 快启更软，轻按立刻压扁鼓胖）
-  platSoftExp: 1.45,  // 平台压缩硬度曲线（>1 缓启更硬，深按才明显下沉）
+  platSoftExp: 1.18,  // 平台压缩硬度曲线（>1 稍缓启，中段舒适下沉）
   landBounce: 1.15,   // 落地果冻回弹力度
   zoom: 1.24,         // 镜头拉近倍率
   anchorX: 520        // 视觉重心（左移到黄金左侧三分位）
@@ -1222,19 +1222,19 @@ try {
     /* 无损兼容旧版 squashAmt：保留用户已调好的其他手感，同时升级至软萝卜+稳平台物理曲线 */
     if (saved.platSquash == null && saved.squashAmt != null) FEEL.platSquash = saved.squashAmt;
     delete FEEL.squashAmt;
-    if (!saved._softV51){
+    if (!saved._softV52){
       FEEL.platSquash = DEF_FEEL.platSquash;
       FEEL.carrotSquash = DEF_FEEL.carrotSquash;
       FEEL.carrotSoftExp = DEF_FEEL.carrotSoftExp;
       FEEL.platSoftExp = DEF_FEEL.platSoftExp;
-      FEEL._softV51 = 1;
+      FEEL._softV52 = 1;
     }
     localStorage.setItem('carrotFeelV2', JSON.stringify(FEEL));
   }
 } catch (e) {}
 function saveFeel(){ try { localStorage.setItem('carrotFeelV2', JSON.stringify(FEEL)); } catch (e) {} }
 /* 物理软硬非线性压缩曲线：萝卜更软（快启先压扁）、积木更扎实（缓启后下沉） */
-function platSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.platSoftExp || 1.45); }
+function platSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.platSoftExp || 1.18); }
 function carrotSquashT(t){ return Math.pow(Math.max(0, Math.min(1, t)), FEEL.carrotSoftExp || 0.58); }
 function platSquashK(t){ return 1 - FEEL.platSquash * platSquashT(t); }
 
