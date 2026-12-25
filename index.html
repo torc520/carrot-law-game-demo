@@ -1272,7 +1272,7 @@ function actx(){
       warmLP.connect(ac.destination);
     }
   }
-  if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+  if (ac && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {});
   return ac;
 }
 function audioOut(){
@@ -1606,82 +1606,85 @@ function sfxFireworkPop(delay, volScale){
   sfxNoise(0.42, 0.13 * vs, 2800, 0.75, 'bandpass', d + 0.02);
   sfxNoise(0.55, 0.07 * vs, 5600, 1.1, 'highpass', d + 0.06);
 }
-let grandClapBuf = null;
+let grandClapStereoBuf = null;
 function sfxGrandApplause(){
-  /* 🎉 通关专属：持续 4.2 秒的全场热烈立体声掌声海 + 齐声欢呼 */
+  /* 🎉 通关专属：离线预烘焙 4.1 秒全场立体声掌声海（从 408 个并发节点降至仅 3 个节点，彻底杜绝 iOS AudioSession 过载静音）+ 齐声欢呼 */
   const c = actx();
   if (!c || !S.sound || S.demo) return;
   const t0 = c.currentTime + 0.12;
-  /* 通关掌声也经过 1950Hz 温暖低通滤波，避免手机外放出现沙沙噪音 */
-  const lp = c.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.setValueAtTime(1950, t0);
-  const lpGain = c.createGain();
-  lpGain.gain.setValueAtTime(0.82, t0);
-  lp.connect(lpGain);
-  lpGain.connect(audioOut());
-  const bus = lp;
-  if (!grandClapBuf){
-    const len = Math.floor(c.sampleRate * 0.075);
-    grandClapBuf = c.createBuffer(1, len, c.sampleRate);
-    const ch = grandClapBuf.getChannelData(0);
+  const sr = c.sampleRate;
+  if (!grandClapStereoBuf || grandClapStereoBuf.sampleRate !== sr){
+    /* 1. 先生成单拍粉红掌声核（75ms） */
+    const kLen = Math.floor(sr * 0.075);
+    const kernel = new Float32Array(kLen);
     let b0 = 0, b1 = 0, b2 = 0, b3 = 0;
-    for (let i = 0; i < len; i++){
-      const r = i / len;
+    for (let i = 0; i < kLen; i++){
+      const r = i / kLen;
       const w = Math.random() * 2 - 1;
       b0 = 0.99765 * b0 + w * 0.0990460;
       b1 = 0.96300 * b1 + w * 0.2965164;
       b2 = 0.57000 * b2 + w * 1.0526913;
       b3 = 0.86650 * b3 + w * 0.3104856;
-      const pink = (b0 + b1 + b2 + b3 + w * 0.18) * 0.22;
+      const pink = (b0 + b1 + b2 + b3 + w * 0.18) * 0.24;
       const hit1 = r < 0.08 ? (r / 0.08) : Math.exp(-(r - 0.08) * 9.5);
       const hit2 = (r > 0.12 && r < 0.32) ? Math.sin((r - 0.12) / 0.20 * Math.PI) * 0.34 : 0;
-      ch[i] = pink * Math.min(1.0, hit1 + hit2);
+      kernel[i] = pink * Math.min(1.0, hit1 + hit2);
+    }
+    /* 2. 将前排齐拍 + 78 声立体声人群掌声一次性混音进单条 4.35 秒立体声 AudioBuffer */
+    const totalLen = Math.floor(sr * 4.35);
+    grandClapStereoBuf = c.createBuffer(2, totalLen, sr);
+    const chL = grandClapStereoBuf.getChannelData(0);
+    const chR = grandClapStereoBuf.getChannelData(1);
+    const mixClap = (offsetSec, vol, panVal, pitch) => {
+      const start = Math.max(0, Math.floor(offsetSec * sr));
+      const gL = vol * Math.cos((panVal + 1) * Math.PI * 0.25);
+      const gR = vol * Math.sin((panVal + 1) * Math.PI * 0.25);
+      const outLen = Math.floor(kLen / pitch);
+      for (let j = 0; j < outLen; j++){
+        const idx = start + j;
+        if (idx >= totalLen) break;
+        const srcPos = j * pitch;
+        const i0 = Math.floor(srcPos);
+        if (i0 >= kLen - 1) break;
+        const frac = srcPos - i0;
+        const s = kernel[i0] + (kernel[i0 + 1] - kernel[i0]) * frac;
+        chL[idx] += s * gL;
+        chR[idx] += s * gR;
+      }
+    };
+    for (let i = 0; i < 12; i++){
+      const bt = i * 0.175 + (Math.random() - 0.5) * 0.014;
+      const fade = i > 8 ? (1 - (i - 8) * 0.2) : 1;
+      mixClap(bt, 0.38 * fade, -0.4 + Math.random() * 0.28, 0.92 + Math.random() * 0.14);
+      mixClap(bt + 0.02, 0.32 * fade, 0.24 + Math.random() * 0.3, 0.97 + Math.random() * 0.16);
+    }
+    const crowdCount = 78;
+    for (let i = 0; i < crowdCount; i++){
+      const r = i / crowdCount;
+      const dt = 0.05 + Math.pow(r, 0.96) * 4.05 + Math.random() * 0.06;
+      const env = r < 0.12 ? (0.55 + r * 3.7) : (r > 0.72 ? Math.max(0.12, 1 - (r - 0.72) * 3.1) : 1.0);
+      mixClap(dt, (0.20 + Math.random() * 0.14) * env, (Math.random() * 2 - 1) * 0.86, 0.82 + Math.random() * 0.38);
+    }
+    /* 软限幅防削波 */
+    for (let i = 0; i < totalLen; i++){
+      chL[i] = Math.tanh(chL[i] * 1.15);
+      chR[i] = Math.tanh(chR[i] * 1.15);
     }
   }
-  function oneClap(time, vol, panVal, pitch){
-    const src = c.createBufferSource();
-    src.buffer = grandClapBuf;
-    src.playbackRate.value = pitch;
-    const body = c.createBiquadFilter();
-    body.type = 'peaking';
-    body.frequency.setValueAtTime(700 + Math.random() * 460, time);
-    body.Q.value = 1.4;
-    body.gain.value = 7.5;
-    const g = c.createGain();
-    g.gain.setValueAtTime(vol, time);
-    src.connect(body);
-    body.connect(g);
-    if (c.createStereoPanner){
-      const pan = c.createStereoPanner();
-      pan.pan.setValueAtTime(panVal, time);
-      g.connect(pan); pan.connect(bus);
-    } else {
-      g.connect(bus);
-    }
-    src.start(time);
-  }
-  /* 前排热情齐拍（持续约 2.2 秒） */
-  for (let i = 0; i < 12; i++){
-    const bt = t0 + i * 0.175 + (Math.random() - 0.5) * 0.014;
-    const fade = i > 8 ? (1 - (i - 8) * 0.2) : 1;
-    oneClap(bt, 0.34 * fade, -0.4 + Math.random() * 0.28, 0.92 + Math.random() * 0.14);
-    oneClap(bt + 0.02, 0.29 * fade, 0.24 + Math.random() * 0.3, 0.97 + Math.random() * 0.16);
-  }
-  /* 澎湃持久的全场立体声掌声海（持续 4.2 秒，最后 1.1 秒自然渐弱） */
-  const crowdCount = 78;
-  const span = 4.1;
-  for (let i = 0; i < crowdCount; i++){
-    const r = i / crowdCount;
-    const dt = 0.05 + Math.pow(r, 0.96) * span + Math.random() * 0.06;
-    const env = r < 0.12 ? (0.55 + r * 3.7) : (r > 0.72 ? Math.max(0.12, 1 - (r - 0.72) * 3.1) : 1.0);
-    oneClap(
-      t0 + dt,
-      (0.16 + Math.random() * 0.12) * env,
-      (Math.random() * 2 - 1) * 0.86,
-      0.82 + Math.random() * 0.38
-    );
-  }
+  const lp = c.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(1950, t0);
+  const lpGain = c.createGain();
+  lpGain.gain.setValueAtTime(0.84, t0);
+  lp.connect(lpGain);
+  lpGain.connect(audioOut());
+
+  const src = c.createBufferSource();
+  src.buffer = grandClapStereoBuf;
+  src.connect(lp);
+  src.onended = () => { try { src.disconnect(); lp.disconnect(); lpGain.disconnect(); } catch(e){} };
+  src.start(t0);
+
   /* 热烈欢呼人群声“耶——！太棒啦！” */
   [
     { f0: 440, f1: 700, f2: 630, form: 1350, dur: 0.78, vol: 0.095, d: 0.10 },
@@ -1704,7 +1707,8 @@ function sfxGrandApplause(){
     g.gain.linearRampToValueAtTime(v.vol, t + 0.06);
     g.gain.setValueAtTime(v.vol * 0.82, t + v.dur * 0.55);
     g.gain.exponentialRampToValueAtTime(0.0001, t + v.dur);
-    o.connect(flt); flt.connect(g); g.connect(bus);
+    o.connect(flt); flt.connect(g); g.connect(audioOut());
+    o.onended = () => { try { o.disconnect(); flt.disconnect(); g.disconnect(); } catch(e){} };
     o.start(t); o.stop(t + v.dur + 0.04);
   });
 }
@@ -2013,7 +2017,7 @@ const VO = (function(){
         if (seq !== playSeq || !S.sound || document.hidden || S.demo) return;
         if (buf){
           try {
-            if (c.state === 'suspended') c.resume().catch(() => {});
+            if (c.state !== 'running' && c.state !== 'closed') c.resume().catch(() => {});
             const node = c.createBufferSource();
             node.buffer = buf;
             const g = c.createGain();
@@ -2547,8 +2551,13 @@ function startRun(){
   setFace('idle', 0, false);
   ensureAhead(0, true);
   S.phase = 'ready';
+  BGM.voDuck(false);
   BGM.duck(false);
-  if (S.sound) BGM.start();
+  if (S.sound){
+    unlockAudioSync();
+    syncMasterVol();
+    BGM.syncVol();
+  }
   /* 活泼的检察官开场玩法引导（起跳即自动收起） */
   showIntroGuide();
 }
@@ -3013,7 +3022,7 @@ function finish(){
   hideJoyBanner();
   BGM.duck(true);
   sfxWin();
-  VO.playAfterCurrent(['vo_finish', 'vo_finish_praise'], 200, 4800);
+  VO.playAfterCurrent(['vo_finish', 'vo_finish_praise'], 150, 1600);
   setFace('happy', 3600, true);
   const total = S.right + S.wrong;
   const acc = total ? Math.round(S.right / total * 100) : 100;
@@ -3381,8 +3390,10 @@ function triggerJoyFeedback(wx, gain, combo, isPerfect, card){
     jb.classList.add('on');
     clearTimeout(joyBannerT);
     joyBannerT = setTimeout(() => hideJoyBanner(), 5000);
-    const voSeq = (card && card.vo) ? [voKey, card.vo] : [voKey];
-    VO.playList(voSeq, 140, 110);
+    /* 通关前最后一站只播前半句肯定短语，不念后半句安全提醒，以便干脆利落衔接「太棒啦，全部通关！」 */
+    const isFinalHit = S.right >= LEVEL;
+    const voSeq = (!isFinalHit && card && card.vo) ? [voKey, card.vo] : [voKey];
+    VO.playList(voSeq, isFinalHit ? 120 : 140, 110);
   }
 }
 function hideJoyBanner(){
@@ -3675,7 +3686,10 @@ function unlockAudioSync(){
   const c = actx();
   if (c){
     try {
-      if (c.state === 'suspended') c.resume().then(() => { BGM.start(); BGM.kick(); }).catch(() => {});
+      if (c.state !== 'running' && c.state !== 'closed'){
+        audioUnlocked = false;
+        c.resume().then(() => { BGM.start(); BGM.kick(); syncMasterVol(); }).catch(() => {});
+      }
       if (!audioUnlocked){
         const b = c.createBuffer(1, 1, 22050);
         const s = c.createBufferSource();
