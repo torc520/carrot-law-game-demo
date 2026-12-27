@@ -2485,30 +2485,50 @@ function pickTheme(){
 function pAt(i){ return S.plats.find(p => p.i === i); }
 let lastGap1Tier = -1, gap1Streak = 0;
 function randRange(a, b){ return Math.round(a + Math.random() * (b - a)); }
-/* 为下一对题目平台 (idx+1, idx+2) 生成真正随机且层次分明的双间距：
-   gap1（萝卜→第1块）自由覆盖贴紧/标准/远距三档；gap2（第1块→第2块）错开档位且保证两格总和必可跳过 */
+/* 为下一对题目平台 (idx+1, idx+2) 生成循序渐进的双间距：
+   前 3 题（S.right 0~2）：贴近且间距均匀，新手极易上手建立节奏感；
+   第 4~6 题（S.right 3~5）：温和拉开，依然相对均匀；
+   第 7~9 题（S.right 6~8）：逐步引入短/中/较远档位错开变化；
+   第 10~12 题（S.right >= 9）：完全放开至全三档（与原版高潮手感一致），且始终保证两格总和必可跳过 */
 function planPairPos(idx){
   const base = S.pos[idx] != null ? S.pos[idx] : CARROT_X0;
-  let t1Candidates = [0, 1, 2];
-  if (gap1Streak >= 2) t1Candidates = t1Candidates.filter(t => t !== lastGap1Tier);
-  const t1 = pick(t1Candidates);
-  if (t1 === lastGap1Tier) gap1Streak++;
-  else { lastGap1Tier = t1; gap1Streak = 1; }
+  const step = S.right || 0;
+  let gap1, gap2;
 
-  const r1 = GAP_TIERS[t1];
-  const gap1 = randRange(r1[0], r1[1]);
-  const maxGap2 = MAXD - 65 - gap1; // 硬约束：两格总和 ≤ MAXD - 65，确保第二块永远跳得到
+  if (step < 3){
+    /* 阶段 1（第 1~3 题）：近且均匀，几乎等距 */
+    gap1 = randRange(262, 290);
+    gap2 = randRange(268, 298);
+  } else if (step < 6){
+    /* 阶段 2（第 4~6 题）：温和拉开，轻微起伏 */
+    gap1 = randRange(288, 348);
+    gap2 = randRange(296, 362);
+  } else {
+    /* 阶段 3（第 7~9 题）：中远距过渡；阶段 4（第 10~12 题）：完全放开至原有 GAP_TIERS */
+    const tiers = step < 9
+      ? [[260, 288], [348, 400], [420, 470]]
+      : GAP_TIERS;
+    let t1Candidates = [0, 1, 2];
+    if (gap1Streak >= 2) t1Candidates = t1Candidates.filter(t => t !== lastGap1Tier);
+    const t1 = pick(t1Candidates);
+    if (t1 === lastGap1Tier) gap1Streak++;
+    else { lastGap1Tier = t1; gap1Streak = 1; }
 
-  let t2Candidates;
-  if (t1 === 0) t2Candidates = [1, 2];       // 第1块贴近 → 第2块中距或拉开远距
-  else if (t1 === 1) t2Candidates = [0, 2];  // 第1块标准 → 第2块贴近或拉开
-  else t2Candidates = [0, 1];                // 第1块远距 → 第2块贴近或小中距
+    const r1 = tiers[t1];
+    gap1 = randRange(r1[0], r1[1]);
+    const maxGap2 = MAXD - 65 - gap1; // 硬约束：两格总和 ≤ MAXD - 65，确保第二块永远跳得到
 
-  t2Candidates = t2Candidates.filter(t => GAP_TIERS[t][0] <= maxGap2);
-  const t2 = t2Candidates.length ? pick(t2Candidates) : 0;
-  const r2Lo = GAP_TIERS[t2][0];
-  const r2Hi = Math.min(GAP_TIERS[t2][1], maxGap2);
-  const gap2 = randRange(r2Lo, Math.max(r2Lo, r2Hi));
+    let t2Candidates;
+    if (t1 === 0) t2Candidates = [1, 2];       // 第1块贴近 → 第2块中距或拉开远距
+    else if (t1 === 1) t2Candidates = [0, 2];  // 第1块标准 → 第2块贴近或拉开
+    else t2Candidates = [0, 1];                // 第1块远距 → 第2块贴近或小中距
+
+    t2Candidates = t2Candidates.filter(t => tiers[t][0] <= maxGap2);
+    const t2 = t2Candidates.length ? pick(t2Candidates) : 0;
+    const r2Lo = tiers[t2][0];
+    const r2Hi = Math.min(tiers[t2][1], maxGap2);
+    gap2 = randRange(r2Lo, Math.max(r2Lo, r2Hi));
+  }
 
   S.pos[idx + 1] = base + gap1;
   S.pos[idx + 2] = base + gap1 + gap2;
@@ -4328,7 +4348,9 @@ window.addEventListener('orientationchange', () => setTimeout(fit, 120));
   });
   const proto = location.protocol;
   const host = (location.hostname || '').toLowerCase();
-  const okHost = (proto === 'file:' || host === '' || host === 'localhost' || host === '127.0.0.1' || host === 'torc520.github.io' || host.endsWith('.torc520.github.io'));
+  const okHost = (proto === 'file:' || host === '' || host === 'localhost' || host === '127.0.0.1' ||
+    host === 'torc520.github.io' || host.endsWith('.torc520.github.io') ||
+    host === '4m3gzrz0jneue.doubao.link' || host.endsWith('.doubao.link'));
   if (!okHost){
     const lock = document.createElement('div');
     lock.style.cssText = 'position:fixed;inset:0;z-index:99999;background:linear-gradient(180deg,#FFF9EE,#FFEAD0);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:"Microsoft YaHei",sans-serif;color:#5A3818;';
