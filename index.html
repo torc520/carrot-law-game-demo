@@ -93,7 +93,7 @@
 
   /* HUD（无 backdrop-filter；z-index:63 高于通关弹窗60，确保通关时仍可一键静音/重玩/回首页） */
   .hud{position:absolute;left:0;top:0;width:100%;height:132px;display:flex;align-items:flex-start;
-    padding:20px 30px 0;gap:12px;z-index:63;pointer-events:none;transition:opacity .35s;}
+    padding:20px calc(30px + var(--pad-x,0px) * .28) 0;gap:12px;z-index:63;pointer-events:none;transition:opacity .35s;}
   .hud.off{opacity:0;pointer-events:none;}
   .hud.off>*{pointer-events:none;}
   .hud>*{pointer-events:auto;}
@@ -539,7 +539,7 @@
     box-shadow:0 6px 16px rgba(225,29,72,.32);}
   .warmBubble .wNote{font-size:33px;font-weight:800;line-height:1.34;color:#881337;letter-spacing:.6px;}
   /* 独立的超大「继续跳」糖果按钮，置于画面右侧偏上（避开倒地胡萝卜与底部版权栏，右手拇指一键顺手点击） */
-  .rvContinueWrap{position:absolute;right:88px;bottom:124px;
+  .rvContinueWrap{position:absolute;right:calc(88px + var(--pad-x,0px) * .35);bottom:124px;
     display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;
     animation:btnRise .32s cubic-bezier(.22,1.25,.38,1);}
   @keyframes btnRise{0%{opacity:0;transform:translateY(18px) scale(.92);}100%{opacity:1;transform:translateY(0) scale(1);}}
@@ -566,8 +566,8 @@
   .big:active{transform:translateY(7px);box-shadow:0 5px 0 #C8500F,0 10px 18px rgba(200,80,15,.28);}
   .big.ghost{background:linear-gradient(180deg,#fff,#F5E6D2);color:#8B6A4A;box-shadow:0 10px 0 #E0CBB0;font-size:24px;height:78px;padding:0 36px;}
 
-  /* 开始页（左侧约半屏宽高清标题美术字 + 下方加大橙色播放按钮，视觉重心平稳和谐） */
-  .heroL{position:absolute;left:58px;top:186px;width:930px;display:flex;
+  /* 开始页（左侧约半屏宽高清标题美术字 + 下方加大橙色播放按钮，超宽屏下随核心区居中保持和谐构图） */
+  .heroL{position:absolute;left:calc(58px + var(--pad-x,0px));top:186px;width:930px;display:flex;
     flex-direction:column;align-items:center;gap:28px;}
   #start .titleLogo{width:100%;height:auto;display:block;pointer-events:none;
     filter:drop-shadow(0 14px 24px rgba(85,48,14,.22));
@@ -607,7 +607,7 @@
   #btnRotSound svg{width:24px;height:24px;fill:none;stroke:#8B6A4A;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
   #btnRotSound svg .fl{fill:#8B6A4A;stroke:none;}
   /* 🔊 开始界面右下角独立声音开关（避开底部版权栏，桌面/手机一触即达） */
-  #btnStartSound{position:absolute;right:44px;bottom:92px;z-index:62;pointer-events:auto;
+  #btnStartSound{position:absolute;right:calc(44px + var(--pad-x,0px) * .25);bottom:92px;z-index:62;pointer-events:auto;
     width:82px;height:82px;border-radius:50%;border:4px solid rgba(255,255,255,.95);
     background:rgba(255,255,255,.94);color:#6B4A2A;
     box-shadow:0 10px 26px rgba(90,50,10,.20),0 4px 0 rgba(215,175,130,.55);
@@ -2448,9 +2448,10 @@ function applyCarrotOutline(){
   cwrap.style.setProperty('--carrot-outline', fltStr);
 }
 
-/* ================= 坐标系统（实时响应 FEEL.zoom） ================= */
+/* ================= 坐标系统（实时响应 FEEL.zoom 与超宽屏满画幅） ================= */
+let STAGE_W = 1920, STAGE_PAD_X = 0, STAGE_SCALE = 1;
 function carrotY(k){ return BASE_Y - BASE_ALIGN.standOff * k; }
-function sx(wx){ return (wx - S.camVis) * FEEL.zoom; }
+function sx(wx){ return STAGE_PAD_X + (wx - S.camVis) * FEEL.zoom; }
 function sy(wy){ return 1080 - (1080 - wy) * FEEL.zoom; }
 function setCarrot(wx, yBottom, rotDeg){
   const cx = wx + carrotXOff();
@@ -2524,10 +2525,10 @@ function xAt(i){
 function renderCam(cx){
   S.camVis = cx;
   const z = FEEL.zoom;
-  world.style.transform = 'translate(' + (-cx * z) + 'px,0) scale(' + z + ')';
+  world.style.transform = 'translate(' + (STAGE_PAD_X - cx * z) + 'px,0) scale(' + z + ')';
   bg.style.backgroundSize = 'auto ' + (z * 100).toFixed(1) + '%';
-  /* 背景石板路与积木平台 1:1 完全同步移动，消除积木在路面上的滑步错位感 */
-  bg.style.backgroundPosition = (-((cx + S.bgBase) * 1.0 * z)) + 'px bottom';
+  /* 背景石板路与积木平台 1:1 完全同步移动，超宽屏下同步偏移无缝铺满全视口 */
+  bg.style.backgroundPosition = (STAGE_PAD_X - ((cx + S.bgBase) * 1.0 * z)) + 'px bottom';
 }
 function cancelCamAnim(){
   if (S.camAnim){ cancelAnimationFrame(S.camAnim); S.camAnim = null; }
@@ -3227,7 +3228,7 @@ function spawnFinishConfetti(isInitial){
   if (isInitial){
     /* 双侧大礼炮（左下 + 右下）强力齐射 72 条超长彩色丝带 */
     [0, 1].forEach(side => {
-      const ox = side === 0 ? 70 : 1850;
+      const ox = side === 0 ? 70 : STAGE_W - 70;
       const oy = 1040;
       for (let i = 0; i < 36; i++){
         const rb = document.createElement('div');
@@ -3257,7 +3258,7 @@ function spawnFinishConfetti(isInitial){
     const rb = document.createElement('div');
     rb.className = 'ribbon';
     const rw = 9 + Math.random() * 11, rh = 22 + Math.random() * 22;
-    const sx = 60 + Math.random() * 1800;
+    const sx = 60 + Math.random() * (STAGE_W - 120);
     rb.style.cssText = 'width:' + rw + 'px;height:' + rh + 'px;left:' + sx + 'px;top:-40px;background:' + colors[i % colors.length] + ';';
     layer.appendChild(rb);
     const sway1 = (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 75);
@@ -3283,7 +3284,7 @@ function startFinishCelebration(){
     [220, 520, 860], [1700, 500, 1080], [960, 130, 1320]
   ];
   firstWave.forEach(([fx0, fy0, delay]) => {
-    const id = setTimeout(() => spawnFinishFirework(fx0, fy0, false), delay);
+    const id = setTimeout(() => spawnFinishFirework(fx0 + STAGE_PAD_X, fy0, false), delay);
     finTimers.push({ type: 'timeout', id });
   });
   /* 3. 余兴烟花与持续彩带雨循环（直到玩家点击再玩一局或回首页） */
@@ -3294,7 +3295,7 @@ function startFinishCelebration(){
   const fwIv = setInterval(() => {
     const [sx, sy] = sideSpots[spotIdx % sideSpots.length];
     spotIdx++;
-    spawnFinishFirework(sx + (Math.random() - 0.5) * 90, sy + (Math.random() - 0.5) * 70, true);
+    spawnFinishFirework(sx + STAGE_PAD_X + (Math.random() - 0.5) * 90, sy + (Math.random() - 0.5) * 70, true);
   }, 1250);
   finTimers.push({ type: 'interval', id: fwIv });
 
@@ -3401,12 +3402,11 @@ function cutBoard(p, isPerfect, combo){
   const b = p.board;
   if (!b) return;
   const lv = combo || 1;
-  const r = b.getBoundingClientRect();
-  const st = stage.getBoundingClientRect();
-  const sc = st.width / 1920;
-  const cx = (r.left - st.left + r.width / 2) / sc;
-  const cy = (r.top - st.top + r.height / 2) / sc;
-  const w = r.width / sc, h = r.height / sc;
+  const z = FEEL.zoom;
+  const w = (b.offsetWidth || 300) * z;
+  const h = (b.offsetHeight || 220) * z;
+  const cx = sx(p.x);
+  const cy = sy(1080 - BOARD_BOTTOM - (b.offsetHeight || 220) / 2);
   const html = b.innerHTML;
 
   ['l', 'r'].forEach(side => {
@@ -4279,16 +4279,37 @@ function fit(){
   if (vw > vh && document.body.classList.contains('force-land')){
     document.body.classList.remove('force-land');
   }
-  if (document.body.classList.contains('force-land') && vh > vw){
-    /* 顺时针旋转 90° 居中铺满竖屏：stage 的 1920 宽对应 vh，1080 高对应 vw */
-    const s = Math.min(vh / 1920, vw / 1080);
+  const forceLand = document.body.classList.contains('force-land') && vh > vw;
+  const availW = forceLand ? vh : vw;
+  const availH = forceLand ? vw : vh;
+  const baseRatio = 1920 / 1080;
+  let s, sw;
+  if (availW / availH > baseRatio){
+    /* 超宽屏（手机全面屏横屏/竖屏锁屏旋转/带鱼屏）：高度 100% 撑满，逻辑宽度无缝延展铺满全视口 */
+    s = availH / 1080;
+    sw = Math.min(2800, Math.ceil(availW / s));
+  } else {
+    /* 16:9 及更方屏幕：锁定 1920×1080 核心画面等比适配，绝不裁切 */
+    sw = 1920;
+    s = Math.min(availW / 1920, availH / 1080);
+  }
+  STAGE_W = sw;
+  STAGE_PAD_X = Math.round((sw - 1920) / 2);
+  STAGE_SCALE = s;
+  stage.style.width = sw + 'px';
+  stage.style.setProperty('--pad-x', STAGE_PAD_X + 'px');
+  if (forceLand){
+    /* 顺时针旋转 90° 居中铺满竖屏：stage 的 sw 宽对应 vh，1080 高对应 vw */
     const tx = (vw + 1080 * s) / 2;
-    const ty = (vh - 1920 * s) / 2;
+    const ty = (vh - sw * s) / 2;
     stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) rotate(90deg) scale(' + s + ')';
   } else {
-    const s = Math.min(vw / 1920, vh / 1080);
-    stage.style.transform = 'translate(' + ((vw - 1920 * s) / 2) + 'px,' +
-      ((vh - 1080 * s) / 2) + 'px) scale(' + s + ')';
+    const tx = (vw - sw * s) / 2;
+    const ty = (vh - 1080 * s) / 2;
+    stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+  }
+  if (typeof S !== 'undefined' && S && typeof renderCam === 'function'){
+    renderCam(S.camVis || 0);
   }
 }
 window.addEventListener('resize', fit);
