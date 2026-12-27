@@ -1456,7 +1456,7 @@ function sfxNoise(dur, vol, freq, q, filterType, delay){
 }
 function chargeStart(){
   chargeStop();
-  if (!S.sound || S.demo) return;
+  if (!S.sound || (S.demo && !S.demoManual)) return;
   const c = actx(); if (!c) return;
   const t = c.currentTime;
   const o1 = c.createOscillator(), o2 = c.createOscillator();
@@ -1696,7 +1696,7 @@ function sfxGentle(){
 function sfxFall(){
   /* 💨 踩空专属：经典卡通倒霉滑哨“咻————呜！” + 软绵绵落地“噗通” + 滑稽小弹簧 */
   const c = actx();
-  if (!c || !S.sound || S.demo) return;
+  if (!c || !S.sound || (S.demo && !S.demoManual)) return;
   const t = c.currentTime;
   const o = c.createOscillator(), g = c.createGain();
   o.type = 'sine';
@@ -2801,7 +2801,9 @@ function startRun(){
   ringArc.setAttribute('stroke-dashoffset', RING_C);
   carrot.style.transition = '';
   fx.innerHTML = '';
+  clearDemoTimer();
   S.demo = false;
+  S.demoManual = false;
   S.playing = true;
   CARROT_X0 = playX0();
   document.querySelector('.hud').classList.remove('off');
@@ -2836,12 +2838,28 @@ function startRun(){
 
 /* ================= 蓄力与回弹 ================= */
 function down(){
-  if (S.demo || !S.playing || S.phase !== 'ready') return;
   if (document.querySelector('.ov.on')) return;
+  if (S.demo){
+    if (isRotateVisible()) return;
+    /* 开始界面双平台练习场：如果自动演示正在蓄力，玩家按下瞬间立刻接管 */
+    if (S.phase === 'charging' && !S.demoManual){
+      stopTick();
+      const curP = pAt(S.cur);
+      if (curP) curP.el.style.transform = 'scale(1,1)';
+      S.phase = 'ready';
+    }
+    if (S.phase !== 'ready') return;
+    clearDemoTimer();
+    S.demoManual = true;
+  } else {
+    if (!S.playing || S.phase !== 'ready') return;
+  }
   const p = pAt(S.cur);
   if (!p) return;
-  hideIntroGuide();
-  hideJoyBanner();
+  if (!S.demo){
+    hideIntroGuide();
+    hideJoyBanner();
+  }
   S.phase = 'charging';
   S.t0 = performance.now();
   S.charge = 0;
@@ -2875,7 +2893,7 @@ function chargeFrame(){
   if (t > 0.40) setFace('blink', 0, false);
   if (p){
     updateRingPos(p.x, cy);
-    if (!S.demo && now - S.lastChargeFx > 105){
+    if ((!S.demo || S.demoManual) && now - S.lastChargeFx > 105){
       S.lastChargeFx = now;
       chargeParticle(p.x, BASE_Y - 26, t);
     }
@@ -2885,7 +2903,12 @@ function chargeFrame(){
   chargeTick(t);
 }
 function cancelCharge(){
-  if (S.demo || !S.playing || S.phase !== 'charging') return;
+  if (S.phase !== 'charging') return;
+  if (S.demo){
+    if (!S.demoManual) return;
+  } else if (!S.playing){
+    return;
+  }
   stopTick();
   chargeStop();
   ring.classList.remove('on');
@@ -2898,9 +2921,18 @@ function cancelCharge(){
   cwrap.style.transform = 'scale(1,1)';
   setFace('idle', 0, false);
   S.phase = 'ready';
+  if (S.demo){
+    S.demoManual = false;
+    scheduleDemoHop(2400);
+  }
 }
 function up(){
-  if (S.demo || !S.playing || S.phase !== 'charging') return;
+  if (S.phase !== 'charging') return;
+  if (S.demo){
+    if (!S.demoManual) return;
+  } else if (!S.playing){
+    return;
+  }
   const hold = Math.min(1, (performance.now() - S.t0) / FEEL.chargeMs);
   S.charge = Math.max(S.charge, hold);
   stopTick();
@@ -2921,7 +2953,13 @@ function up(){
     ], { duration: 310, easing: 'cubic-bezier(.22,1,.36,1)' });
   }
   S.phase = 'flying';
-  jump(S.charge, 1);
+  let dir = 1;
+  if (S.demo){
+    /* 双平台练习场：永远只朝另一块平台跳，绝不跳向没有平台的第三方向 */
+    const pt = pAt(S.cur === 0 ? 1 : 0);
+    if (pt && p) dir = pt.x >= p.x ? 1 : -1;
+  }
+  jump(S.charge, dir);
 }
 
 /* ================= 跳跃与专业跟斗物理曲线 ================= */
@@ -2949,7 +2987,7 @@ function jump(t, dir){
   sfxJump(ratio);
   setFace('idle', 0, false);
   cwrap.style.transform = 'scale(.86,1.18)';
-  if (!S.demo){
+  if (!S.demo || S.demoManual){
     airWave(x0, BASE_Y - 12, 0.75, 1);
     puff(x0, BASE_Y - 10, 7, 0.8, -sign);
   }
@@ -2988,7 +3026,7 @@ function jump(t, dir){
       (1 - .38 * arc) + ')';
     shadow.style.opacity = BASE_ALIGN.shO * (1 - .58 * arc);
 
-    if (!S.demo && p > 0.08 && p < 0.90 && now - S.lastTrailFx > 62){
+    if ((!S.demo || S.demoManual) && p > 0.08 && p < 0.90 && now - S.lastTrailFx > 62){
       S.lastTrailFx = now;
       spawnTrail(cxPos, cy, rot);
     }
@@ -3010,17 +3048,48 @@ function land(idx, x1, err){
   const p = pAt(idx);
 
   if (S.demo){
+    const wasManual = !!S.demoManual;
     if (p){
       S.cur = idx;
       setCarrot(p.x, carrotY(1), 0);
       p.el.animate([{ transform: 'scale(1.05,.87)' }, { transform: 'scale(1,1)' }],
         { duration: 280, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+      if (wasManual){
+        sfxLand(err <= PERFECT_TOL);
+        puff(p.x, BASE_Y - 10, 8, 0.9, 0);
+      }
+      cwrap.style.transform = 'scale(1.16,.84)';
+      setFace('idle', 0, false);
+      setTimeout(() => { if (seq === RUNSEQ) cwrap.style.transform = 'scale(1,1)'; }, 150);
+      S.phase = 'ready';
+      S.demoManual = false;
+      scheduleDemoHop(wasManual ? 2400 : 760);
+    } else {
+      /* 练习场踩空：俏皮轻摔一下后自动丝滑回位到原平台，不卡死、不飞出界 */
+      sfxFall();
+      setFace('wow', 240, false);
+      setCarrot(x1, carrotY(1), 0);
+      cwrap.style.transform = 'scale(1.08,.86)';
+      setTimeout(() => {
+        if (seq !== RUNSEQ || !S.demo) return;
+        carrot.style.transition = 'transform .30s cubic-bezier(.45,0,.78,1)';
+        setCarrot(x1, carrotY(1) + 145, 18);
+        shadow.style.opacity = '0';
+        setTimeout(() => {
+          if (seq !== RUNSEQ || !S.demo) return;
+          carrot.style.transition = '';
+          const home = pAt(S.cur);
+          setCarrot(home ? home.x : DEMO_X, carrotY(1), 0);
+          shadow.style.opacity = BASE_ALIGN.shO;
+          cwrap.style.transform = 'scale(1.12,.88)';
+          setFace('idle', 0, false);
+          setTimeout(() => { if (seq === RUNSEQ) cwrap.style.transform = 'scale(1,1)'; }, 140);
+          S.phase = 'ready';
+          S.demoManual = false;
+          scheduleDemoHop(2400);
+        }, 340);
+      }, 100);
     }
-    cwrap.style.transform = 'scale(1.16,.84)';
-    setFace('idle', 0, false);
-    setTimeout(() => { if (seq === RUNSEQ) cwrap.style.transform = 'scale(1,1)'; }, 150);
-    S.phase = 'ready';
-    setTimeout(() => { if (seq === RUNSEQ && S.demo) demoHop(); }, 760);
     return;
   }
 
@@ -3911,16 +3980,29 @@ function fsScore(txt, wx, wy, isPerfect){
   setTimeout(() => d.remove(), 1000);
 }
 
-/* ================= 开场演示 ================= */
+/* ================= 开场演示（兼双平台自由练习场） ================= */
 const DEMO_X = 840, DEMO_GAP = 360;
+let demoTimer = 0;
+function clearDemoTimer(){
+  if (demoTimer){ clearTimeout(demoTimer); demoTimer = 0; }
+}
+function scheduleDemoHop(ms){
+  clearDemoTimer();
+  const seq = RUNSEQ;
+  demoTimer = setTimeout(function(){
+    demoTimer = 0;
+    if (seq === RUNSEQ && S.demo && !S.demoManual) demoHop();
+  }, ms);
+}
 function demo(){
   RUNSEQ++;
+  clearDemoTimer();
   stopTick();
   cancelCamAnim();
   chargeStop();
   ring.classList.remove('on');
   fx.innerHTML = '';
-  S.demo = true; S.playing = false; S.phase = 'ready';
+  S.demo = true; S.demoManual = false; S.playing = false; S.phase = 'ready';
   CARROT_X0 = DEMO_X;
   document.querySelector('.hud').classList.add('off');
   ['ovReview', 'ovFinish'].forEach(id => document.getElementById(id).classList.remove('on'));
@@ -3934,13 +4016,12 @@ function demo(){
   shadow.style.opacity = BASE_ALIGN.shO;
   cwrap.style.transform = 'scale(1,1)';
   setFace('idle', 0, false);
-  const seq = RUNSEQ;
-  setTimeout(function(){ if (seq === RUNSEQ && S.demo) demoHop(); }, 1000);
+  scheduleDemoHop(1000);
 }
 function demoHop(){
-  if (!S.demo) return;
+  if (!S.demo || S.demoManual) return;
   const seq = RUNSEQ;
-  if (S.phase !== 'ready'){ setTimeout(() => { if (seq === RUNSEQ && S.demo) demoHop(); }, 250); return; }
+  if (S.phase !== 'ready'){ scheduleDemoHop(250); return; }
   const from = S.cur, to = S.cur === 0 ? 1 : 0;
   const pf = pAt(from), pt = pAt(to);
   if (!pf || !pt) return;
@@ -3948,8 +4029,10 @@ function demoHop(){
   const dist = Math.abs(pt.x - pf.x);
   S.phase = 'charging'; S.t0 = performance.now(); S.charge = 0;
   startTick(chargeFrame);
-  setTimeout(function(){
-    if (seq === RUNSEQ && S.demo && S.phase === 'charging'){
+  clearDemoTimer();
+  demoTimer = setTimeout(function(){
+    demoTimer = 0;
+    if (seq === RUNSEQ && S.demo && !S.demoManual && S.phase === 'charging'){
       stopTick();
       if (pf) pf.el.style.transform = 'scale(1,1)';
       S.phase = 'flying';
