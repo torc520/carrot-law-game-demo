@@ -2838,19 +2838,16 @@ function startRun(){
 
 /* ================= 蓄力与回弹 ================= */
 function down(){
-  if (document.querySelector('.ov.on')) return;
+  if (document.querySelector('.ov.on:not(#start)')) return;
   if (S.demo){
     if (isRotateVisible()) return;
-    /* 开始界面双平台练习场：如果自动演示正在蓄力，玩家按下瞬间立刻接管 */
-    if (S.phase === 'charging' && !S.demoManual){
-      stopTick();
-      const curP = pAt(S.cur);
-      if (curP) curP.el.style.transform = 'scale(1,1)';
-      S.phase = 'ready';
-    }
     if (S.phase !== 'ready') return;
     clearDemoTimer();
     S.demoManual = true;
+    /* 立即复位待机果冻动画，进入干净蓄力态 */
+    cwrap.getAnimations && cwrap.getAnimations().forEach(a => a.cancel());
+    cwrap.style.transform = 'scale(1,1)';
+    setFace('idle', 0, false);
   } else {
     if (!S.playing || S.phase !== 'ready') return;
   }
@@ -2923,7 +2920,7 @@ function cancelCharge(){
   S.phase = 'ready';
   if (S.demo){
     S.demoManual = false;
-    scheduleDemoHop(2400);
+    scheduleDemoIdle(1600);
   }
 }
 function up(){
@@ -3063,7 +3060,7 @@ function land(idx, x1, err){
       setTimeout(() => { if (seq === RUNSEQ) cwrap.style.transform = 'scale(1,1)'; }, 150);
       S.phase = 'ready';
       S.demoManual = false;
-      scheduleDemoHop(wasManual ? 2400 : 760);
+      scheduleDemoIdle(1600);
     } else {
       /* 练习场踩空：俏皮轻摔一下后自动丝滑回位到原平台，不卡死、不飞出界 */
       sfxFall();
@@ -3086,7 +3083,7 @@ function land(idx, x1, err){
           setTimeout(() => { if (seq === RUNSEQ) cwrap.style.transform = 'scale(1,1)'; }, 140);
           S.phase = 'ready';
           S.demoManual = false;
-          scheduleDemoHop(2400);
+          scheduleDemoIdle(1600);
         }, 340);
       }, 100);
     }
@@ -3980,19 +3977,20 @@ function fsScore(txt, wx, wy, isPerfect){
   setTimeout(() => d.remove(), 1000);
 }
 
-/* ================= 开场演示（兼双平台自由练习场） ================= */
+/* ================= 开场待机（双平台自由练习场：待机果冻抖动+表情变化，按右半屏左右循环跳） ================= */
 const DEMO_X = 840, DEMO_GAP = 360;
 let demoTimer = 0;
 function clearDemoTimer(){
   if (demoTimer){ clearTimeout(demoTimer); demoTimer = 0; }
 }
-function scheduleDemoHop(ms){
+function scheduleDemoIdle(ms){
   clearDemoTimer();
   const seq = RUNSEQ;
+  const delay = ms != null ? ms : randRange(1800, 3200);
   demoTimer = setTimeout(function(){
     demoTimer = 0;
-    if (seq === RUNSEQ && S.demo && !S.demoManual) demoHop();
-  }, ms);
+    if (seq === RUNSEQ && S.demo && !S.demoManual && S.phase === 'ready') demoIdleTick();
+  }, delay);
 }
 function demo(){
   RUNSEQ++;
@@ -4016,29 +4014,55 @@ function demo(){
   shadow.style.opacity = BASE_ALIGN.shO;
   cwrap.style.transform = 'scale(1,1)';
   setFace('idle', 0, false);
-  scheduleDemoHop(1000);
+  scheduleDemoIdle(1200);
 }
-function demoHop(){
-  if (!S.demo || S.demoManual) return;
+function demoIdleTick(){
+  if (!S.demo || S.demoManual || S.phase !== 'ready') return;
   const seq = RUNSEQ;
-  if (S.phase !== 'ready'){ scheduleDemoHop(250); return; }
-  const from = S.cur, to = S.cur === 0 ? 1 : 0;
-  const pf = pAt(from), pt = pAt(to);
-  if (!pf || !pt) return;
-  const dir = pt.x >= pf.x ? 1 : -1;
-  const dist = Math.abs(pt.x - pf.x);
-  S.phase = 'charging'; S.t0 = performance.now(); S.charge = 0;
-  startTick(chargeFrame);
-  clearDemoTimer();
-  demoTimer = setTimeout(function(){
-    demoTimer = 0;
-    if (seq === RUNSEQ && S.demo && !S.demoManual && S.phase === 'charging'){
-      stopTick();
-      if (pf) pf.el.style.transform = 'scale(1,1)';
-      S.phase = 'flying';
-      jump(Math.pow(dist / MAXD, 1 / 1.03), dir);
+  const curP = pAt(S.cur);
+  /* 偶尔做一次可爱的果冻 Q 弹抖动 + 随机俏皮表情变化 */
+  const roll = Math.random();
+  if (roll < 0.42){
+    /* 果冻弹性抖动 + 开心眯眼笑 */
+    setFace('happy', 680, false);
+    cwrap.animate([
+      { transform: 'scale(1,1)' },
+      { transform: 'scale(1.14,0.85)', offset: 0.25 },
+      { transform: 'scale(0.92,1.10)', offset: 0.55 },
+      { transform: 'scale(1.05,0.96)', offset: 0.78 },
+      { transform: 'scale(1,1)' }
+    ], { duration: 540, easing: 'cubic-bezier(.28,1.25,.42,1)' });
+    if (curP){
+      curP.el.animate([
+        { transform: 'scale(1,1)' },
+        { transform: 'scale(1.03,0.94)', offset: 0.26 },
+        { transform: 'scale(0.99,1.02)', offset: 0.62 },
+        { transform: 'scale(1,1)' }
+      ], { duration: 480, easing: 'ease-out' });
     }
-  }, 460);
+  } else if (roll < 0.74){
+    /* 轻快连眨两次眼 + 微微弹性晃动 */
+    setFace('blink', 160, false);
+    setTimeout(() => {
+      if (seq === RUNSEQ && S.demo && !S.demoManual && S.phase === 'ready') setFace('blink', 160, false);
+    }, 300);
+    cwrap.animate([
+      { transform: 'scale(1,1)' },
+      { transform: 'scale(1.06,0.94)', offset: 0.45 },
+      { transform: 'scale(1,1)' }
+    ], { duration: 360, easing: 'ease-in-out' });
+  } else {
+    /* 好奇张嘴小跳颤一下 */
+    setFace('open', 580, false);
+    cwrap.animate([
+      { transform: 'scale(1,1) translateY(0)' },
+      { transform: 'scale(1.10,0.88) translateY(4px)', offset: 0.22 },
+      { transform: 'scale(0.93,1.08) translateY(-10px)', offset: 0.52 },
+      { transform: 'scale(1.06,0.94) translateY(0)', offset: 0.78 },
+      { transform: 'scale(1,1) translateY(0)' }
+    ], { duration: 520, easing: 'cubic-bezier(.25,1.2,.4,1)' });
+  }
+  scheduleDemoIdle(randRange(1900, 3400));
 }
 
 /* ================= 萝卜软硬手感调参面板（外观与描边参数已固化在后台） ================= */
@@ -4103,10 +4127,16 @@ function togglePanel(force){
 
 /* ================= 交互与安全兜底 ================= */
 let activePtr = null;
+function isRightHalf(e){
+  const forceLand = document.body.classList.contains('force-land') && window.innerHeight > window.innerWidth;
+  return forceLand ? (e.clientY >= window.innerHeight * 0.5) : (e.clientX >= window.innerWidth * 0.5);
+}
 stage.addEventListener('pointerdown', function(e){
   if (activePtr !== null) return;
-  if (e.target.closest('.ic') || e.target.closest('.volPop') || e.target.closest('.ov') || e.target.closest('button') ||
+  if (e.target.closest('.ic') || e.target.closest('.volPop') || e.target.closest('.ov:not(#start)') || e.target.closest('button') ||
       e.target.closest('#panel') || e.target.closest('#gear') || e.target.closest('#openAbout')) return;
+  /* 开始界面分为左右两半：仅按右半屏触发双平台练习跳，左半屏专注标题与开始按钮 */
+  if (S.demo && !isRightHalf(e)) return;
   activePtr = e.pointerId;
   if (S.sound && S.playing) BGM.start();
   down();
